@@ -11,7 +11,7 @@
     function showFatal(msg) {
       var st = document.getElementById("loading-status"), sp = document.getElementById("loading-spinner");
       if (sp) sp.style.display = "none";
-      if (st) { st.style.color = "#b91c1c"; st.textContent = "Error: " + msg; }
+      if (st) { st.style.color = "#fecaca"; st.textContent = "Error: " + msg; }
     }
     window.addEventListener("error", function(e) { showFatal(e.message || "Script error"); });
     window.addEventListener("unhandledrejection", function(e) { showFatal((e.reason && e.reason.message) || "Network error"); });
@@ -31,9 +31,16 @@
   <style>
     *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,'Noto Sans Gujarati',sans-serif;background:#fafaf9;color:#292524}
     .serif{font-family:Georgia,'Noto Serif Gujarati',serif} .hidden{display:none!important}
-    #loading-view{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
-    .spinner{width:38px;height:38px;border:4px solid #881337;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite;margin-bottom:14px}
+    #loading-view{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:linear-gradient(160deg,#5c0a1e,#881337 55%,#78350f);color:#fff}
+    .spinner{width:34px;height:34px;border:3px solid #fde68a;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite;margin:16px auto 10px}
     @keyframes spin{to{transform:rotate(360deg)}}
+    .shloka{font-size:18px;line-height:1.85;font-weight:700;color:#fde68a;background:linear-gradient(90deg,#fde68a,#fff,#f59e0b,#fde68a);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shine 3s linear infinite}
+    .sparkle-name{font-size:33px;line-height:1.3;margin:0;color:#fde68a;background:linear-gradient(90deg,#fff,#fde68a,#fff,#fcd34d);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shine 3s linear infinite;filter:drop-shadow(0 2px 10px rgba(251,191,36,.4))}
+    @keyframes shine{to{background-position:200% center}}
+    .bell-btn{background:none;border:0;cursor:pointer;padding:4px;display:inline-flex;flex-direction:column;align-items:center;transform-origin:top center;animation:sway 3s ease-in-out infinite}
+    .ring-now{animation:ring .55s ease-in-out 3!important}
+    @keyframes sway{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+    @keyframes ring{0%,100%{transform:rotate(0)}25%{transform:rotate(-22deg)}75%{transform:rotate(22deg)}}
     .auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(180deg,#fff1f2,#fffbeb)}
     .auth-box{width:100%;max-width:400px;background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.1);border:1px solid #ffe4e6}
     .auth-top{background:linear-gradient(135deg,#881337,#b45309);color:#fff;padding:28px 20px;text-align:center}
@@ -48,44 +55,61 @@
     .row2{display:grid;grid-template-columns:1fr;gap:10px} @media(min-width:560px){.row2{grid-template-columns:1fr 1fr}}
     .designs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:6px} @media(min-width:560px){.designs{grid-template-columns:repeat(3,1fr)}}
     .d-btn{padding:10px;border-radius:14px;border:2px solid #e7e5e4;background:#fff;text-align:left;cursor:pointer}
-    .d-btn.active{border-color:#881337;background:#fff1f2}
-    .swatch{height:20px;border-radius:8px;margin-bottom:6px}
+    .d-btn.active{border-color:#881337;background:#fff1f2} .swatch{height:20px;border-radius:8px;margin-bottom:6px}
     .ev-item{background:#fafaf9;border:1px solid #e7e5e4;border-radius:14px;padding:12px;position:relative;margin-top:10px}
     .gal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
     .gal-thumb{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;border:1px solid #e7e5e4}
     .gal-thumb img{width:100%;height:100%;object-fit:cover}
-    .gal-del{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.75);color:#fff;font-weight:700;cursor:pointer}
+    .gal-del{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.75);color:#fff;font-weight:700}
     #lightbox{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:999;display:flex;align-items:center;justify-content:center;padding:16px}
-    #lightbox img{max-width:100%;max-height:85vh;border-radius:12px;object-fit:contain}
-    #lightbox button{position:absolute;top:14px;right:18px;background:none;border:none;color:#fff;font-size:34px}
+    #lightbox img{max-width:100%;max-height:85vh;border-radius:12px;object-fit:contain} #lightbox button{position:absolute;top:14px;right:18px;background:none;border:none;color:#fff;font-size:34px}
     .theme-kankotri{--pbg:#fffaf0;--cbg:#fff;--cbr:#d97706;--hd:#7c2d12;--bd:#451a03;--sbg:#fef3c7;--ac:#b91c1c;--hbg:linear-gradient(160deg,#7f1d1d,#b91c1c 55%,#92400e)}
     .theme-kankotri .gv-card{border:3px double #d97706}
     .theme-royal-maroon{--pbg:#fdf8f8;--cbg:#fff;--cbr:#fecdd3;--hd:#4c0519;--bd:#44403c;--sbg:#fff1f2;--ac:#881337;--hbg:linear-gradient(135deg,#4c0519,#881337 55%,#581c2c)}
     .theme-emerald-gold{--pbg:#f3faf6;--cbg:#fff;--cbr:#a7f3d0;--hd:#064e3b;--bd:#374151;--sbg:#ecfdf5;--ac:#047857;--hbg:linear-gradient(135deg,#022c22,#047857 55%,#065f46)}
     .theme-blush-rose{--pbg:#fff6fa;--cbg:#fff;--cbr:#fbcfe8;--hd:#831843;--bd:#52525b;--sbg:#fdf2f8;--ac:#be185d;--hbg:linear-gradient(135deg,#831843,#db2777 55%,#9d174d)}
     .theme-midnight-gold{--pbg:#090d16;--cbg:#111827;--cbr:#b45309;--hd:#fde68a;--bd:#e2e8f0;--sbg:#1e293b;--ac:#d97706;--hbg:linear-gradient(135deg,#020617,#1e1b4b 55%,#312e81)}
+    .gate-wrap{min-height:100vh;background:var(--hbg);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
+    .gate-card{max-width:420px;width:100%;padding:30px 22px;border-radius:26px;border:2px solid rgba(253,230,138,.45);background:rgba(0,0,0,.22)}
+    .enter-btn{margin-top:20px;padding:14px 26px;border-radius:99px;border:0;background:linear-gradient(90deg,#f59e0b,#fde68a);color:#451a03;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 6px 20px rgba(245,158,11,.4)}
     .gv-page{min-height:100vh;background:var(--pbg);color:var(--bd)}
-    .gv-hero{background:var(--hbg);color:#fff;text-align:center;padding:44px 20px 60px}
+    .gv-hero{background:var(--hbg);color:#fff;text-align:center;padding:28px 20px 58px}
+    .gv-sub{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#fef3c7;margin:6px 0 8px}
+    .gv-kicker{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--ac);margin:0 0 8px}
+    .lang-gu .gv-sub,.lang-gu .gv-kicker,.lang-gu .cd-box span{letter-spacing:0!important;text-transform:none}
     .cd-row{display:flex;justify-content:center;gap:8px;margin-top:16px;flex-wrap:wrap}
     .cd-box{background:rgba(255,255,255,.14);border:1px solid rgba(253,230,138,.35);border-radius:12px;padding:8px 10px;min-width:58px}
-    .cd-box b{display:block;font-size:20px;line-height:1.1;color:#fff}
-    .cd-box span{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#fde68a}
+    .cd-box b{display:block;font-size:20px;line-height:1.1;color:#fff} .cd-box span{font-size:10px;letter-spacing:1px;color:#fde68a}
     .cd-msg{background:rgba(255,255,255,.16);border:1px solid rgba(253,230,138,.4);border-radius:99px;padding:8px 18px;font-size:13px;font-weight:700;color:#fef3c7}
     .gv-main{max-width:540px;margin:-28px auto 0;padding:0 16px 40px;display:flex;flex-direction:column;gap:16px}
     .gv-card{background:var(--cbg);border:1px solid var(--cbr);border-radius:22px;padding:22px;box-shadow:0 6px 22px rgba(0,0,0,.06);text-align:center}
     .gv-event{background:var(--sbg);border:1px solid rgba(217,119,6,.25);border-radius:14px;padding:12px 14px;text-align:left;margin-top:8px}
     .gv-btn{display:inline-block;margin-top:14px;padding:12px 22px;border-radius:14px;background:var(--ac);color:#fff;font-size:14px;font-weight:700;text-decoration:none}
-    .wa-btn{display:inline-block;margin-top:12px;padding:13px 24px;border-radius:14px;background:#16a34a;color:#fff;font-size:14px;font-weight:700;text-decoration:none;box-shadow:0 4px 14px rgba(22,163,74,.28)}
-    .gv-gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-    .gv-gallery img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:14px;cursor:pointer}
-    .gv-vbox{position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:14px}
-    .gv-vbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+    .wa-btn{display:inline-block;margin-top:12px;padding:13px 24px;border-radius:14px;background:#16a34a;color:#fff;font-size:14px;font-weight:700;text-decoration:none}
+    .gv-gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:10px} .gv-gallery img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:14px;cursor:pointer}
+    .gv-vbox{position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:14px} .gv-vbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
   </style>
 </head>
 <body>
   <div id="toast" class="hidden" style="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:999;padding:12px 20px;border-radius:99px;color:#fff;font-size:13px;font-weight:600;max-width:90vw;text-align:center"></div>
   <div id="lightbox" class="hidden" onclick="closeLightbox()"><button>&times;</button><img id="lightbox-img" src="" /></div>
-  <div id="loading-view"><div id="loading-spinner" class="spinner"></div><p id="loading-status" style="font-size:14px;color:#57534e;font-weight:600">Loading...</p></div>
+
+  <div id="loading-view">
+    <div style="max-width:360px">
+      <div class="shloka">॥ वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ ।<br/>निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा ॥</div>
+      <div id="loading-spinner" class="spinner"></div>
+      <p id="loading-status" style="font-size:13px;color:#fef3c7;margin:0">Preparing Celebration...</p>
+    </div>
+  </div>
+
+  <div id="shloka-gate" class="hidden gate-wrap">
+    <div class="gate-card">
+      <div style="font-size:28px;margin-bottom:6px">✨ 🙏 ✨</div>
+      <div class="shloka">॥ वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ ।<br/>निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा ॥</div>
+      <p id="gate-family" class="hidden" style="margin:18px 0 0;font-size:18px;font-weight:700;color:#fff;line-height:1.5"></p>
+      <button id="gate-enter-btn" type="button" onclick="enterInvitation()" class="enter-btn">🔔 Tap to Enter</button>
+    </div>
+  </div>
 
   <div id="config-warning" class="hidden card" style="max-width:400px;margin:40px auto;background:#fffbeb;border-color:#fcd34d">
     <h3 style="margin:0 0 6px">Setup Needed</h3><p style="margin:0;font-size:14px">Paste your Publishable Key on <b>Line 9</b>.</p>
@@ -93,10 +117,7 @@
 
   <div id="auth-view" class="hidden auth-wrap">
     <div class="auth-box">
-      <div class="auth-top">
-        <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#fde68a">Digital QR Invitations</div>
-        <h1 class="serif" style="margin:4px 0 0;font-size:26px">GreeJa Wedding Studio</h1>
-      </div>
+      <div class="auth-top"><div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#fde68a">Digital QR Invitations</div><h1 class="serif" style="margin:4px 0 0;font-size:26px">GreeJa Wedding Studio</h1></div>
       <form id="login-form" class="pad">
         <label class="lbl">Customer Email</label><input id="login-email" type="email" required class="inp" placeholder="couple@example.com" />
         <label class="lbl">Password</label><input id="login-password" type="password" required class="inp" placeholder="••••••••" />
@@ -131,11 +152,13 @@
         <section class="card">
           <h3 id="sec-1-title" class="serif" style="margin:0 0 8px">1. Couple &amp; Design</h3>
           <div class="row2">
-            <div><label id="lbl-bride" class="lbl">Bride Name *</label><input id="bride-name" required class="inp" placeholder="Priya / પ્રિયા" /></div>
-            <div><label id="lbl-groom" class="lbl">Groom Name *</label><input id="groom-name" required class="inp" placeholder="Rahul / રાહુલ" /></div>
+            <div><label id="lbl-bride" class="lbl">Bride Name *</label><input id="bride-name" required class="inp" placeholder="Bhumika / ભૂમિકા" /></div>
+            <div><label id="lbl-groom" class="lbl">Groom Name *</label><input id="groom-name" required class="inp" placeholder="Mehul / મેહુલ" /></div>
           </div>
+          <label id="lbl-family" class="lbl">Family / Parivar Welcome (Editable per customer)</label>
+          <input id="family-host" class="inp" placeholder="e.g., Devganiya Parivar Welcomes You / દેવગણિયા પરિવાર આપનું સ્વાગત કરે છે" />
           <div class="row2">
-            <div><label id="lbl-slug" class="lbl">Link Name (English) *</label><input id="slug-input" required class="inp" placeholder="rahul-weds-priya" /></div>
+            <div><label id="lbl-slug" class="lbl">Link Name (English) *</label><input id="slug-input" required class="inp" placeholder="mehul-weds-bhumika" /></div>
             <div><label id="lbl-date" class="lbl">Wedding Date Text</label><input id="wedding-date" class="inp" placeholder="24 Jan 2027" /></div>
           </div>
           <label id="lbl-cd" class="lbl">Countdown Timer Date (Optional)</label><input id="countdown-date" type="date" class="inp" />
@@ -181,17 +204,22 @@
   <div id="guest-view" class="hidden gv-page">
     <header class="gv-hero">
       <div style="max-width:540px;margin:0 auto">
-        <p id="g-blessing" style="font-size:13px;font-weight:700;color:#fde68a;margin:0 0 6px"></p>
-        <p id="g-subtitle" style="font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#fef3c7;margin:0 0 10px"></p>
-        <h1 id="g-couple-names" class="serif" style="font-size:34px;line-height:1.25;margin:0"></h1>
-        <div style="margin:14px 0;color:#fcd34d">&#10022;</div>
+        <button id="hero-bell" type="button" onclick="ringBell()" class="bell-btn" aria-label="Ring Bell">
+          <svg width="46" height="46" viewBox="0 0 24 24" fill="#fde68a" stroke="#b45309" stroke-width="1.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span id="g-bell-tip" style="font-size:10px;color:#fde68a;font-weight:700"></span>
+        </button>
+        <p id="g-blessing" style="font-size:13px;font-weight:700;color:#fde68a;margin:6px 0 4px"></p>
+        <p id="g-family-top" class="hidden" style="font-size:14px;font-weight:700;color:#fff;background:rgba(255,255,255,.14);display:inline-block;padding:5px 14px;border-radius:99px;margin:4px 0 6px"></p>
+        <p id="g-subtitle" class="gv-sub"></p>
+        <h1 id="g-couple-names" class="serif sparkle-name"></h1>
+        <div style="margin:12px 0;color:#fcd34d">✨ &#10022; ✨</div>
         <p id="g-wedding-date" style="font-size:17px;font-weight:700;color:#fef3c7;margin:0"></p>
         <p id="g-venue-short" style="font-size:14px;opacity:.85;margin:6px 0 0"></p>
         <div id="g-countdown" class="hidden cd-row"></div>
       </div>
     </header>
     <main class="gv-main">
-      <section id="g-welcome-card" class="hidden gv-card"><p id="g-welcome-label" style="font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--ac);margin:0 0 8px"></p><p id="g-welcome-text" style="font-size:15px;line-height:1.65;margin:0;white-space:pre-line"></p></section>
+      <section id="g-welcome-card" class="hidden gv-card"><p id="g-welcome-label" class="gv-kicker"></p><p id="g-welcome-text" style="font-size:15px;line-height:1.65;margin:0;white-space:pre-line"></p></section>
       <section id="g-events-card" class="hidden gv-card"><h2 id="g-events-title" class="serif" style="color:var(--hd);margin:0 0 10px;font-size:22px"></h2><div id="g-events-list"></div></section>
       <section id="g-venue-card" class="hidden gv-card"><h2 id="g-venue-title" class="serif" style="color:var(--hd);margin:0 0 8px;font-size:22px"></h2><p id="g-venue-full" style="font-size:15px;margin:0"></p><a id="g-map-btn" href="#" target="_blank" rel="noopener noreferrer" class="hidden gv-btn"></a></section>
       <section id="g-card-section" class="hidden gv-card"><h2 id="g-card-title" class="serif" style="color:var(--hd);margin:0 0 12px;font-size:22px"></h2><div id="g-card-container"></div></section>
@@ -205,7 +233,7 @@
   <div id="not-found-view" class="hidden" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center">
     <div class="card" style="max-width:340px"><h2 class="serif" style="margin:0 0 8px">Invitation Not Found</h2><p id="not-found-reason" style="font-size:14px;color:#78716c;margin:0">Link not found.</p></div>
   </div>
-  <script src="guest.js?v=3"></script>
-  <script src="app.js?v=3"></script>
+  <script src="guest.js?v=4"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
