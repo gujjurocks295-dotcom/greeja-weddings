@@ -3,91 +3,103 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GreeJa Wedding Studio — Digital QR Invitations</title>
-
+  <title>GreeJa Wedding Studio</title>
   <script>
-    // ============================================================
-    // ONLY EDIT LINE 12 BELOW: Paste your Publishable Key inside quotes
-    // ============================================================
     const SUPABASE_URL = "https://ywejbqymudoktgaacwxf.supabase.co";
     const SUPABASE_KEY = "sb_publishable_IDS71hyrAn42mNzh9ZlfQw_R6NmRPR7";
-  </script>
 
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+    const _params = new URLSearchParams(window.location.search);
+    const _inviteSlug = _params.get("invite");
+    let _guestFetchPromise = null;
+    if (_inviteSlug && SUPABASE_KEY !== "PASTE_YOUR_PUBLISHABLE_KEY_HERE") {
+      _guestFetchPromise = fetch(
+        `${SUPABASE_URL}/rest/v1/weddings?slug=eq.${encodeURIComponent(_inviteSlug)}&select=*&limit=1`,
+        { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } }
+      ).then(r => (r.ok ? r.json() : [])).catch(() => []);
+    }
+  </script>
+  <link rel="preconnect" href="https://ywejbqymudoktgaacwxf.supabase.co" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;600;700&family=Noto+Serif+Gujarati:wght@600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
 
   <style>
-    body { font-family: 'Plus Jakarta Sans', 'Noto Sans Gujarati', sans-serif; }
-    .font-serif-wedding { font-family: 'Playfair Display', 'Noto Serif Gujarati', serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Plus Jakarta Sans', 'Noto Sans Gujarati', sans-serif; background: #fafaf9; color: #292524; }
+    .font-serif-wedding { font-family: 'Playfair Display', 'Noto Sans Gujarati', Georgia, serif; }
+    .hidden { display: none !important; }
 
-    /* 5 DESIGNER WEDDING THEMES */
-    .theme-kankotri {
-      --page-bg: #fffaf0; --card-bg: #ffffff; --card-border: #d97706;
-      --heading-text: #7c2d12; --body-text: #451a03; --soft-bg: #fef3c7;
-      --accent: #b91c1c; --hero-bg: linear-gradient(160deg, #7f1d1d 0%, #b91c1c 55%, #92400e 100%);
-    }
-    .theme-kankotri .guest-card { border: 3px double #d97706 !important; }
+    /* Pure CSS Loader (Instant First Paint) */
+    #loading-view { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
+    .spinner { width: 38px; height: 38px; border: 4px solid #881337; border-top-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; margin-bottom: 14px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
-    .theme-royal-maroon {
-      --page-bg: #fdf8f8; --card-bg: #ffffff; --card-border: #fecdd3;
-      --heading-text: #4c0519; --body-text: #44403c; --soft-bg: #fff1f2;
-      --accent: #881337; --hero-bg: linear-gradient(135deg, #4c0519 0%, #881337 55%, #581c2c 100%);
-    }
+    /* Lightbox */
+    #lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.92); z-index: 999; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    #lightbox img { max-width: 100%; max-height: 85vh; border-radius: 12px; object-fit: contain; }
+    #lightbox button { position: absolute; top: 14px; right: 18px; background: none; border: none; color: #fff; font-size: 34px; cursor: pointer; }
 
-    .theme-emerald-gold {
-      --page-bg: #f3faf6; --card-bg: #ffffff; --card-border: #a7f3d0;
-      --heading-text: #064e3b; --body-text: #374151; --soft-bg: #ecfdf5;
-      --accent: #047857; --hero-bg: linear-gradient(135deg, #022c22 0%, #047857 55%, #065f46 100%);
-    }
+    /* 5 Designer Wedding Themes (Zero External CSS Needed for Guests!) */
+    .theme-kankotri { --page-bg: #fffaf0; --card-bg: #ffffff; --card-border: #d97706; --heading-text: #7c2d12; --body-text: #451a03; --soft-bg: #fef3c7; --accent: #b91c1c; --hero-bg: linear-gradient(160deg, #7f1d1d 0%, #b91c1c 55%, #92400e 100%); }
+    .theme-kankotri .gv-card { border: 3px double #d97706; }
+    .theme-royal-maroon { --page-bg: #fdf8f8; --card-bg: #ffffff; --card-border: #fecdd3; --heading-text: #4c0519; --body-text: #44403c; --soft-bg: #fff1f2; --accent: #881337; --hero-bg: linear-gradient(135deg, #4c0519 0%, #881337 55%, #581c2c 100%); }
+    .theme-emerald-gold { --page-bg: #f3faf6; --card-bg: #ffffff; --card-border: #a7f3d0; --heading-text: #064e3b; --body-text: #374151; --soft-bg: #ecfdf5; --accent: #047857; --hero-bg: linear-gradient(135deg, #022c22 0%, #047857 55%, #065f46 100%); }
+    .theme-blush-rose { --page-bg: #fff6fa; --card-bg: #ffffff; --card-border: #fbcfe8; --heading-text: #831843; --body-text: #52525b; --soft-bg: #fdf2f8; --accent: #be185d; --hero-bg: linear-gradient(135deg, #831843 0%, #db2777 55%, #9d174d 100%); }
+    .theme-midnight-gold { --page-bg: #090d16; --card-bg: #111827; --card-border: #b45309; --heading-text: #fde68a; --body-text: #e2e8f0; --soft-bg: #1e293b; --accent: #d97706; --hero-bg: linear-gradient(135deg, #020617 0%, #1e1b4b 55%, #312e81 100%); }
 
-    .theme-blush-rose {
-      --page-bg: #fff6fa; --card-bg: #ffffff; --card-border: #fbcfe8;
-      --heading-text: #831843; --body-text: #52525b; --soft-bg: #fdf2f8;
-      --accent: #be185d; --hero-bg: linear-gradient(135deg, #831843 0%, #db2777 55%, #9d174d 100%);
-    }
-
-    .theme-midnight-gold {
-      --page-bg: #090d16; --card-bg: #111827; --card-border: #b45309;
-      --heading-text: #fde68a; --body-text: #e2e8f0; --soft-bg: #1e293b;
-      --accent: #d97706; --hero-bg: linear-gradient(135deg, #020617 0%, #1e1b4b 55%, #312e81 100%);
-    }
-
-    .guest-page-bg { background-color: var(--page-bg); color: var(--body-text); }
-    .guest-hero { background: var(--hero-bg); }
-    .guest-card { background-color: var(--card-bg); border: 1px solid var(--card-border); }
-    .guest-heading { color: var(--heading-text); }
-    .guest-body { color: var(--body-text); }
-    .guest-soft { background-color: var(--soft-bg); }
-    .guest-accent-bg { background-color: var(--accent); }
-    .guest-accent-text { color: var(--accent); }
+    /* Guest View Pure CSS */
+    .gv-page { min-height: 100vh; background: var(--page-bg); color: var(--body-text); }
+    .gv-hero { background: var(--hero-bg); color: #fff; text-align: center; padding: 48px 20px 64px; position: relative; overflow: hidden; }
+    .gv-hero-inner { max-width: 560px; margin: 0 auto; position: relative; z-index: 2; }
+    .gv-blessing { font-size: 13px; font-weight: 600; color: #fde68a; letter-spacing: 1px; margin: 0 0 8px; }
+    .gv-subtitle { font-size: 11px; text-transform: uppercase; letter-spacing: 3px; color: rgba(254,243,199,0.9); margin: 0 0 12px; }
+    .gv-names { font-size: 34px; line-height: 1.25; font-weight: 700; margin: 0; }
+    .gv-divider { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 16px 0; color: #fcd34d; }
+    .gv-divider span.line { width: 42px; height: 1px; background: rgba(252,211,77,0.55); }
+    .gv-date { font-size: 17px; font-weight: 600; color: #fef3c7; margin: 0; }
+    .gv-venue-top { font-size: 14px; color: rgba(255,255,255,0.82); margin: 6px 0 0; }
+    .gv-main { max-width: 560px; margin: -30px auto 0; padding: 0 16px 48px; position: relative; z-index: 5; display: flex; flex-direction: column; gap: 18px; }
+    .gv-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 22px; padding: 22px; box-shadow: 0 6px 22px rgba(0,0,0,0.06); text-align: center; }
+    .gv-kicker { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: var(--accent); margin: 0 0 8px; }
+    .gv-h2 { font-size: 22px; font-weight: 700; color: var(--heading-text); margin: 0 0 14px; }
+    .gv-text { font-size: 15px; line-height: 1.65; color: var(--body-text); margin: 0; white-space: pre-line; }
+    .gv-events { display: flex; flex-direction: column; gap: 10px; text-align: left; }
+    .gv-event { background: var(--soft-bg); border: 1px solid rgba(217,119,6,0.2); border-radius: 16px; padding: 14px 16px; }
+    .gv-event h3 { margin: 0; font-size: 17px; font-weight: 700; color: var(--accent); }
+    .gv-event .tm { margin: 4px 0 0; font-size: 12px; font-weight: 600; color: var(--heading-text); }
+    .gv-event .dt { margin: 4px 0 0; font-size: 12px; color: var(--body-text); opacity: .85; }
+    .gv-btn { display: inline-block; margin-top: 14px; padding: 12px 24px; border-radius: 14px; background: var(--accent); color: #fff; font-size: 14px; font-weight: 600; text-decoration: none; box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
+    .gv-card-img { width: 100%; border-radius: 14px; display: block; cursor: pointer; margin-bottom: 10px; }
+    .gv-link { font-size: 12px; font-weight: 600; color: var(--accent); text-decoration: underline; }
+    .gv-video-box { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 14px; }
+    .gv-video-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .gv-gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .gv-gallery img { width: 100%; aspect-ratio: 1/1; object-fit: cover; border-radius: 14px; display: block; cursor: pointer; background: rgba(0,0,0,0.05); }
+    .gv-footer { text-align: center; padding: 0 16px 32px; font-size: 12px; opacity: .6; }
+    .gv-not-found { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; text-align: center; }
+    .gv-not-found-box { max-width: 340px; background: #fff; padding: 28px; border-radius: 22px; border: 1px solid #e7e5e4; }
   </style>
 </head>
-<body class="bg-stone-50 text-stone-800 min-h-screen">
+<body>
 
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-full shadow-xl text-white text-sm font-medium text-center max-w-[90vw]"></div>
+  <div id="toast" class="hidden" style="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:999;padding:12px 20px;border-radius:99px;color:#fff;font-size:13px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,0.2);max-width:90vw;text-align:center;"></div>
 
-  <div id="lightbox" class="fixed inset-0 bg-black/90 z-50 hidden items-center justify-center p-4" onclick="closeLightbox()">
-    <button class="absolute top-4 right-4 text-white text-3xl font-bold px-3 py-1">&times;</button>
-    <img id="lightbox-img" src="" alt="Wedding Photo" class="max-w-full max-h-[85vh] rounded-xl shadow-2xl object-contain" />
+  <div id="lightbox" class="hidden" onclick="closeLightbox()">
+    <button aria-label="Close">&times;</button>
+    <img id="lightbox-img" src="" alt="Wedding Photo" />
   </div>
 
-  <!-- 1. LOADING -->
-  <div id="loading-view" class="min-h-screen flex flex-col items-center justify-center p-6 text-center">
-    <div class="w-10 h-10 border-4 border-rose-800 border-t-transparent rounded-full animate-spin mb-4"></div>
-    <p class="text-stone-600 font-medium">Loading GreeJa Wedding Studio...</p>
+  <div id="loading-view">
+    <div class="spinner"></div>
+    <p style="font-size:14px;color:#57534e;font-weight:500;">Loading Invitation...</p>
   </div>
 
-  <!-- CONFIG WARNING -->
-  <div id="config-warning" class="hidden max-w-md mx-auto mt-10 p-6 bg-amber-50 border border-amber-300 rounded-2xl text-amber-900">
-    <h2 class="font-bold text-lg mb-2">Setup Almost Done!</h2>
-    <p class="text-sm">Please edit <b>index.html</b> and replace <code>PASTE_YOUR_PUBLISHABLE_KEY_HERE</code> on line 12 with your Supabase Publishable Key.</p>
+  <div id="config-warning" class="hidden" style="max-width:420px;margin:40px auto;padding:24px;background:#fffbeb;border:1px solid #fcd34d;border-radius:16px;color:#78350f;">
+    <h2 style="margin:0 0 8px;">Setup Almost Done!</h2>
+    <p style="margin:0;font-size:14px;">Please replace <code>PASTE_YOUR_PUBLISHABLE_KEY_HERE</code> on <b>Line 9</b> with your Supabase Publishable Key.</p>
   </div>
 
-  <!-- 2. CUSTOMER LOGIN -->
+  <!-- 2. CUSTOMER LOGIN (Loads Tailwind only when needed) -->
   <div id="auth-view" class="hidden min-h-screen flex flex-col items-center justify-center px-4 py-10 bg-gradient-to-b from-rose-50 via-stone-50 to-amber-50">
     <div class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-rose-100 overflow-hidden">
       <div class="bg-gradient-to-r from-rose-900 via-rose-800 to-amber-700 p-7 text-center text-white">
@@ -95,27 +107,19 @@
         <h1 class="font-serif-wedding text-3xl font-bold">GreeJa Wedding Studio</h1>
         <p class="text-rose-100 text-sm mt-2">Log in to manage your wedding card, photos &amp; QR code</p>
       </div>
-
       <form id="login-form" class="p-6 sm:p-8 space-y-4">
         <div>
           <label class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">Customer Email</label>
-          <input id="login-email" type="email" required placeholder="couple@example.com"
-            class="w-full px-4 py-3 rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-rose-800 text-sm" />
+          <input id="login-email" type="email" required placeholder="couple@example.com" class="w-full px-4 py-3 rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-rose-800 text-sm" />
         </div>
         <div>
           <label class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">Password</label>
-          <input id="login-password" type="password" required placeholder="••••••••"
-            class="w-full px-4 py-3 rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-rose-800 text-sm" />
+          <input id="login-password" type="password" required placeholder="••••••••" class="w-full px-4 py-3 rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-rose-800 text-sm" />
         </div>
-        <button id="login-btn" type="submit"
-          class="w-full py-3.5 rounded-xl bg-rose-900 hover:bg-rose-800 text-white font-semibold shadow-md transition">
-          Sign In to Dashboard
-        </button>
+        <button id="login-btn" type="submit" class="w-full py-3.5 rounded-xl bg-rose-900 hover:bg-rose-800 text-white font-semibold shadow-md transition">Sign In to Dashboard</button>
         <p id="login-error" class="hidden text-sm text-red-600 text-center bg-red-50 p-2.5 rounded-xl"></p>
       </form>
-      <div class="px-6 pb-6 text-center text-xs text-stone-400">
-        GreeJa Wedding Studio &bull; English &amp; ગુજરાતી Digital Invites
-      </div>
+      <div class="px-6 pb-6 text-center text-xs text-stone-400">GreeJa Wedding Studio &bull; English &amp; ગુજરાતી Digital Invites</div>
     </div>
   </div>
 
@@ -132,15 +136,12 @@
             <button type="button" onclick="setDashLang('en')" id="dash-lang-en" class="px-2.5 py-1.5 rounded-lg bg-white shadow-sm text-rose-900">EN</button>
             <button type="button" onclick="setDashLang('gu')" id="dash-lang-gu" class="px-2.5 py-1.5 rounded-lg text-stone-600">ગુજ</button>
           </div>
-          <button onclick="handleLogout()" id="btn-logout" class="text-xs font-semibold px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700">
-            Log Out
-          </button>
+          <button onclick="handleLogout()" id="btn-logout" class="text-xs font-semibold px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700">Log Out</button>
         </div>
       </div>
     </header>
 
     <main class="max-w-3xl mx-auto px-4 mt-5 space-y-6">
-      <!-- QR Card -->
       <section class="bg-white rounded-3xl shadow-sm border border-rose-100 p-5 sm:p-6">
         <div class="flex flex-col sm:flex-row items-center gap-5">
           <div class="bg-white p-3 rounded-2xl border-2 border-dashed border-amber-400 shrink-0 text-center">
@@ -148,182 +149,97 @@
             <p id="qr-placeholder-text" class="text-xs text-stone-400 mt-1 hidden">Save below to generate QR</p>
           </div>
           <div class="flex-1 text-center sm:text-left w-full">
-            <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 mb-2">
-              Print-Ready QR Code
-            </span>
+            <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 mb-2">Print-Ready QR Code</span>
             <h2 id="lbl-qr-title" class="font-serif-wedding text-xl font-bold text-stone-800">Your Guest Invitation Link</h2>
-            <p id="live-invite-url" class="text-xs text-rose-800 bg-rose-50 px-3 py-2 rounded-xl mt-2 break-all font-mono">
-              Enter your details below and save to generate your link
-            </p>
+            <p id="live-invite-url" class="text-xs text-rose-800 bg-rose-50 px-3 py-2 rounded-xl mt-2 break-all font-mono">Enter your details below and save to generate your link</p>
             <div class="flex flex-wrap gap-2 mt-4 justify-center sm:justify-start">
-              <button type="button" onclick="downloadQR()" class="px-4 py-2.5 rounded-xl bg-rose-900 text-white text-xs font-semibold hover:bg-rose-800">
-                Download QR (PNG)
-              </button>
-              <button type="button" onclick="copyInviteLink()" class="px-4 py-2.5 rounded-xl bg-stone-100 text-stone-700 text-xs font-semibold hover:bg-stone-200">
-                Copy Link
-              </button>
-              <a id="preview-link-btn" href="#" target="_blank" class="px-4 py-2.5 rounded-xl border border-rose-200 text-rose-900 text-xs font-semibold hover:bg-rose-50">
-                Preview Guest View ↗
-              </a>
+              <button type="button" onclick="downloadQR()" class="px-4 py-2.5 rounded-xl bg-rose-900 text-white text-xs font-semibold">Download QR (PNG)</button>
+              <button type="button" onclick="copyInviteLink()" class="px-4 py-2.5 rounded-xl bg-stone-100 text-stone-700 text-xs font-semibold">Copy Link</button>
+              <a id="preview-link-btn" href="#" target="_blank" class="px-4 py-2.5 rounded-xl border border-rose-200 text-rose-900 text-xs font-semibold">Preview Guest View ↗</a>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Wedding Details Form -->
       <form id="wedding-form" class="space-y-6">
-        <!-- 1. Couple & Link -->
         <section class="bg-white rounded-3xl shadow-sm border border-stone-200 p-5 sm:p-6 space-y-4">
           <h3 id="sec-1-title" class="font-serif-wedding text-lg font-bold text-stone-800 border-b pb-2">1. Couple &amp; Website Link</h3>
-
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label id="lbl-bride" class="block text-xs font-semibold text-stone-600 mb-1">Bride Name *</label>
-              <input id="bride-name" type="text" required placeholder="e.g., Priya / પ્રિયા"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:ring-2 focus:ring-rose-800 focus:outline-none" />
+              <input id="bride-name" type="text" required placeholder="e.g., Priya / પ્રિયા" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm" />
             </div>
             <div>
               <label id="lbl-groom" class="block text-xs font-semibold text-stone-600 mb-1">Groom Name *</label>
-              <input id="groom-name" type="text" required placeholder="e.g., Rahul / રાહુલ"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:ring-2 focus:ring-rose-800 focus:outline-none" />
+              <input id="groom-name" type="text" required placeholder="e.g., Rahul / રાહુલ" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm" />
             </div>
           </div>
-
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label id="lbl-slug" class="block text-xs font-semibold text-stone-600 mb-1">Custom Link Name (English letters only) *</label>
-              <input id="slug-input" type="text" required placeholder="e.g., rahul-weds-priya"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm font-mono focus:ring-2 focus:ring-rose-800 focus:outline-none" />
+              <input id="slug-input" type="text" required placeholder="e.g., rahul-weds-priya" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm font-mono" />
             </div>
             <div>
               <label id="lbl-date" class="block text-xs font-semibold text-stone-600 mb-1">Wedding Date(s)</label>
-              <input id="wedding-date" type="text" placeholder="e.g., 24 Jan 2027 / ૨૪ જાન્યુઆરી ૨૦૨૭"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:ring-2 focus:ring-rose-800 focus:outline-none" />
+              <input id="wedding-date" type="text" placeholder="e.g., 24 Jan 2027 / ૨૪ જાન્યુઆરી ૨૦૨૭" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm" />
             </div>
           </div>
-
-          <!-- Guest Website Language -->
           <div>
             <label id="lbl-invite-lang" class="block text-xs font-semibold text-stone-600 mb-1.5">Guest Website Language (કંકોત્રીની ભાષા)</label>
             <div class="grid grid-cols-2 gap-3">
-              <button type="button" onclick="selectInviteLang('en')" id="inv-lang-en"
-                class="py-2.5 px-3 rounded-xl border-2 border-rose-800 bg-rose-50 text-rose-900 font-semibold text-sm">
-                English
-              </button>
-              <button type="button" onclick="selectInviteLang('gu')" id="inv-lang-gu"
-                class="py-2.5 px-3 rounded-xl border-2 border-stone-200 bg-white text-stone-700 font-semibold text-sm">
-                ગુજરાતી (Gujarati)
-              </button>
+              <button type="button" onclick="selectInviteLang('en')" id="inv-lang-en" class="py-2.5 px-3 rounded-xl border-2 border-rose-800 bg-rose-50 text-rose-900 font-semibold text-sm">English</button>
+              <button type="button" onclick="selectInviteLang('gu')" id="inv-lang-gu" class="py-2.5 px-3 rounded-xl border-2 border-stone-200 bg-white text-stone-700 font-semibold text-sm">ગુજરાતી (Gujarati)</button>
             </div>
           </div>
-
-          <!-- 5 Design Picker Cards -->
           <div>
             <label id="lbl-design" class="block text-xs font-semibold text-stone-600 mb-2">Choose Invitation Design (ડિઝાઇન પસંદ કરો)</label>
             <div id="design-picker" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
           </div>
-
           <div>
             <label id="lbl-welcome" class="block text-xs font-semibold text-stone-600 mb-1">Welcome Note / Invitation Message</label>
-            <textarea id="welcome-message" rows="3" placeholder="Write your invitation note in English or ગુજરાતી..."
-              class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:ring-2 focus:ring-rose-800 focus:outline-none"></textarea>
+            <textarea id="welcome-message" rows="3" placeholder="Write your invitation note in English or ગુજરાતી..." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm"></textarea>
           </div>
         </section>
 
-        <!-- 2. Venue -->
         <section class="bg-white rounded-3xl shadow-sm border border-stone-200 p-5 sm:p-6 space-y-4">
           <h3 id="sec-2-title" class="font-serif-wedding text-lg font-bold text-stone-800 border-b pb-2">2. Wedding Venue &amp; Location</h3>
           <div>
             <label id="lbl-venue" class="block text-xs font-semibold text-stone-600 mb-1">Venue Name &amp; Address</label>
-            <input id="venue-name" type="text" placeholder="e.g., Royal Heritage Party Plot, Surat"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:ring-2 focus:ring-rose-800 focus:outline-none" />
+            <input id="venue-name" type="text" placeholder="e.g., Royal Heritage Party Plot, Surat" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm" />
           </div>
           <div>
             <label id="lbl-map" class="block text-xs font-semibold text-stone-600 mb-1">Google Maps Link</label>
-            <input id="venue-map-url" type="url" placeholder="https://maps.app.goo.gl/..."
-              class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:ring-2 focus:ring-rose-800 focus:outline-none" />
+            <input id="venue-map-url" type="url" placeholder="https://maps.app.goo.gl/..." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm" />
           </div>
         </section>
 
-        <!-- 3. Functions -->
         <section class="bg-white rounded-3xl shadow-sm border border-stone-200 p-5 sm:p-6 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
             <h3 id="sec-3-title" class="font-serif-wedding text-lg font-bold text-stone-800">3. Wedding Functions</h3>
             <div class="flex gap-2">
-              <button type="button" onclick="loadGujaratiPreset()" class="text-[11px] font-semibold px-2.5 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200">
-                + ગુજરાતી પ્રસંગો
-              </button>
-              <button type="button" onclick="addEventRow()" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-rose-50 text-rose-900">
-                + Add
-              </button>
+              <button type="button" onclick="loadGujaratiPreset()" class="text-[11px] font-semibold px-2.5 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200">+ ગુજરાતી પ્રસંગો</button>
+              <button type="button" onclick="addEventRow()" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-rose-50 text-rose-900">+ Add</button>
             </div>
           </div>
           <div id="events-container" class="space-y-3"></div>
         </section>
 
-        <!-- 4. Media -->
         <section class="bg-white rounded-3xl shadow-sm border border-stone-200 p-5 sm:p-6 space-y-5">
           <h3 id="sec-4-title" class="font-serif-wedding text-lg font-bold text-stone-800 border-b pb-2">4. Invitation Card, Video &amp; Photos</h3>
-
           <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-2">
             <label id="lbl-card-upload" class="block text-xs font-bold uppercase text-stone-700">Invitation Card (Image or PDF)</label>
-            <input id="card-file-input" type="file" accept="image/*,.pdf" onchange="uploadCardFile(this)"
-              class="block w-full text-xs text-stone-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-rose-900 file:text-white" />
+            <input id="card-file-input" type="file" accept="image/*,.pdf" onchange="uploadCardFile(this)" class="block w-full text-xs text-stone-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-rose-900 file:text-white" />
             <div id="card-status" class="text-xs text-stone-500"></div>
           </div>
-
           <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-3">
             <label id="lbl-video-upload" class="block text-xs font-bold uppercase text-stone-700">Wedding / Save-the-Date Video</label>
             <div>
-              <label class="block text-xs text-stone-500 mb-1">YouTube Link (Best for long videos)</label>
-              <input id="video-url-input" type="url" placeholder="https://youtu.be/..."
-                class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm bg-white" />
+              <label class="block text-xs text-stone-500 mb-1">YouTube Link (Fastest &amp; Best for long videos)</label>
+              <input id="video-url-input" type="url" placeholder="https://youtu.be/..." class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm bg-white" />
             </div>
             <div>
               <label class="block text-xs text-stone-500 mb-1">Or Upload Short Video Clip (Max 45 MB)</label>
-              <input id="video-file-input" type="file" accept="video/*" onchange="uploadVideoFile(this)"
-                class="block w-full text-xs text-stone-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-stone-800 file:text-white" />
+              <input id="video-file-input" type="file" accept="video/*" onchange="uploadVideoFile(this)" class="block w-full text-xs text-stone-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-stone-800 file:text-white" />
             </div>
             <div id="video-status" class="text-xs text-stone-500"></div>
-          </div>
-
-          <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-3">
-            <label id="lbl-gallery-upload" class="block text-xs font-bold uppercase text-stone-700">Couple Photo Gallery</label>
-            <input id="gallery-file-input" type="file" accept="image/*" multiple onchange="uploadGalleryFiles(this)"
-              class="block w-full text-xs text-stone-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-rose-900 file:text-white" />
-            <div id="gallery-preview-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5 pt-2"></div>
-          </div>
-        </section>
-
-        <button id="save-btn" type="submit"
-          class="w-full py-4 rounded-2xl bg-gradient-to-r from-rose-900 to-amber-700 text-white font-bold text-base shadow-lg hover:opacity-95 transition">
-          Save &amp; Update Wedding Website
-        </button>
-      </form>
-    </main>
-  </div>
-
-  <!-- 4. PUBLIC GUEST INVITATION VIEW (100% READ-ONLY) -->
-  <div id="guest-view" class="hidden min-h-screen guest-page-bg">
-    <header class="guest-hero text-white text-center px-5 pt-12 pb-16 relative overflow-hidden">
-      <!-- Decorative Mandala SVG -->
-      <svg class="w-44 h-44 mx-auto opacity-10 absolute -top-12 left-1/2 -translate-x-1/2 pointer-events-none" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.5">
-        <circle cx="50" cy="50" r="45"/><circle cx="50" cy="50" r="32"/><circle cx="50" cy="50" r="18"/>
-        <path d="M50 5 L55 32 L50 50 L45 32 Z M50 95 L55 68 L50 50 L45 68 Z M5 50 L32 55 L50 50 L32 45 Z M95 50 L68 55 L50 50 L68 45 Z"/>
-      </svg>
-
-      <div class="max-w-xl mx-auto relative z-10">
-        <p id="g-blessing" class="text-xs sm:text-sm font-semibold text-amber-200 tracking-wider mb-2"></p>
-        <p id="g-subtitle" class="text-xs uppercase tracking-[0.25em] text-amber-100/90 mb-3"></p>
-        <h1 id="g-couple-names" class="font-serif-wedding text-3xl sm:text-5xl font-bold leading-snug"></h1>
-        <div class="flex items-center justify-center gap-3 my-4">
-          <span class="h-px w-10 bg-amber-300/60"></span>
-          <span class="text-amber-300 text-sm">&#10022;</span>
-          <span class="h-px w-10 bg-amber-300/60"></span>
-        </div>
-        <p id="g-wedding-date" class="text-base sm:text-lg font-medium text-amber-100"></p>
-        <p id="g-venue-short" class="text-sm text-white/80 mt-1"></p>
-      </div>
-    </header>
-
-    <main class="max-w-xl mx-auto px-4 -mt-8 
+    
