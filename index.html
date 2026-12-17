@@ -37,7 +37,8 @@
     .shloka{font-size:18px;line-height:1.85;font-weight:700;color:#fde68a;background:linear-gradient(90deg,#fde68a,#fff,#f59e0b,#fde68a);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shine 3s linear infinite}
     .sparkle-name{font-size:33px;line-height:1.3;margin:0;color:#fde68a;background:linear-gradient(90deg,#fff,#fde68a,#fff,#fcd34d);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shine 3s linear infinite;filter:drop-shadow(0 2px 10px rgba(251,191,36,.4))}
     @keyframes shine{to{background-position:200% center}}
-    .bell-btn{background:none;border:0;cursor:pointer;padding:4px;display:inline-flex;flex-direction:column;align-items:center;transform-origin:top center;animation:sway 3s ease-in-out infinite}
+    .bell-btn{background:none;border:0;cursor:grab;padding:4px;display:inline-flex;flex-direction:column;align-items:center;transform-origin:top center;animation:sway 3s ease-in-out infinite;touch-action:none;user-select:none;-webkit-user-select:none}
+    .bell-btn:active{cursor:grabbing}
     .ring-now{animation:ring .55s ease-in-out 3!important}
     @keyframes sway{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
     @keyframes ring{0%,100%{transform:rotate(0)}25%{transform:rotate(-22deg)}75%{transform:rotate(22deg)}}
@@ -73,7 +74,7 @@
     .gate-card{max-width:420px;width:100%;padding:30px 22px;border-radius:26px;border:2px solid rgba(253,230,138,.45);background:rgba(0,0,0,.22)}
     .enter-btn{margin-top:20px;padding:14px 26px;border-radius:99px;border:0;background:linear-gradient(90deg,#f59e0b,#fde68a);color:#451a03;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 6px 20px rgba(245,158,11,.4)}
     .gv-page{min-height:100vh;background:var(--pbg);color:var(--bd)}
-    .gv-hero{background:var(--hbg);color:#fff;text-align:center;padding:28px 20px 58px}
+    .gv-hero{background:var(--hbg);color:#fff;text-align:center;padding:10px 20px 58px}
     .gv-sub{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#fef3c7;margin:6px 0 8px}
     .gv-kicker{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--ac);margin:0 0 8px}
     .lang-gu .gv-sub,.lang-gu .gv-kicker,.lang-gu .cd-box span{letter-spacing:0!important;text-transform:none}
@@ -88,6 +89,12 @@
     .wa-btn{display:inline-block;margin-top:12px;padding:13px 24px;border-radius:14px;background:#16a34a;color:#fff;font-size:14px;font-weight:700;text-decoration:none}
     .gv-gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:10px} .gv-gallery img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:14px;cursor:pointer}
     .gv-vbox{position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:14px} .gv-vbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+    .slide-stage{position:relative;width:100%;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:var(--sbg);cursor:pointer}
+    .slide-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;filter:blur(14px);transform:scale(1.06);transition:opacity .9s ease,filter .9s ease,transform 1.1s ease;pointer-events:none}
+    .slide-img.active{opacity:1;filter:blur(0);transform:scale(1);pointer-events:auto}
+    .slide-dots{display:flex;justify-content:center;gap:6px;margin-top:10px;flex-wrap:wrap}
+    .s-dot{width:8px;height:8px;border-radius:99px;background:var(--cbr);cursor:pointer;transition:all .3s ease}
+    .s-dot.active{width:22px;background:var(--ac)}
   </style>
 </head>
 <body>
@@ -155,8 +162,8 @@
             <div><label id="lbl-bride" class="lbl">Bride Name *</label><input id="bride-name" required class="inp" placeholder="Bhumika / ભૂમિકા" /></div>
             <div><label id="lbl-groom" class="lbl">Groom Name *</label><input id="groom-name" required class="inp" placeholder="Mehul / મેહુલ" /></div>
           </div>
-          <label id="lbl-family" class="lbl">Family / Parivar Welcome (Editable per customer)</label>
-          <input id="family-host" class="inp" placeholder="e.g., Devganiya Parivar Welcomes You / દેવગણિયા પરિવાર આપનું સ્વાગત કરે છે" />
+          <label id="lbl-family" class="lbl">Big Top Welcome Heading (e.g., Welcoming by Devganiya Parivar)</label>
+          <input id="family-host" class="inp" placeholder="e.g., Welcoming by Devganiya Parivar / દેવગણિયા પરિવાર આપનું સ્વાગત કરે છે" />
           <div class="row2">
             <div><label id="lbl-slug" class="lbl">Link Name (English) *</label><input id="slug-input" required class="inp" placeholder="mehul-weds-bhumika" /></div>
             <div><label id="lbl-date" class="lbl">Wedding Date Text</label><input id="wedding-date" class="inp" placeholder="24 Jan 2027" /></div>
@@ -187,29 +194,33 @@
           <div id="events-container"></div>
         </section>
         <section class="card">
-          <h3 id="sec-4-title" class="serif" style="margin:0 0 8px">4. Card, Video &amp; Photos</h3>
+          <h3 id="sec-4-title" class="serif" style="margin:0 0 8px">4. Card, Video, Slideshow &amp; Photos</h3>
           <label id="lbl-card-upload" class="lbl">Invitation Card (Image / PDF)</label>
           <input id="card-file-input" type="file" accept="image/*,.pdf" onchange="uploadCardFile(this)" style="font-size:12px;width:100%" /><div id="card-status" style="font-size:12px;color:#57534e;margin-top:4px"></div>
           <label id="lbl-video-upload" class="lbl" style="margin-top:14px">YouTube Link or Short Video (Max 45MB)</label>
           <input id="video-url-input" type="url" class="inp" placeholder="https://youtu.be/..." style="margin-bottom:6px" />
           <input id="video-file-input" type="file" accept="video/*" onchange="uploadVideoFile(this)" style="font-size:12px;width:100%" /><div id="video-status" style="font-size:12px;color:#57534e;margin-top:4px"></div>
-          <label id="lbl-gallery-upload" class="lbl" style="margin-top:14px">Photo Gallery (Auto-compressed)</label>
+          <label id="lbl-slide-upload" class="lbl" style="margin-top:14px">Blur Slideshow After Video (Upload 7-8 Photos)</label>
+          <input id="slide-file-input" type="file" accept="image/*" multiple onchange="uploadSlideFiles(this)" style="font-size:12px;width:100%" /><div id="slide-preview-grid" class="gal-grid"></div>
+          <label id="lbl-gallery-upload" class="lbl" style="margin-top:14px">Extra Photo Gallery</label>
           <input id="gallery-file-input" type="file" accept="image/*" multiple onchange="uploadGalleryFiles(this)" style="font-size:12px;width:100%" /><div id="gallery-preview-grid" class="gal-grid"></div>
         </section>
         <button id="save-btn" type="submit" class="btn btn-primary">Save &amp; Update Wedding Website</button>
       </form>
     </main>
   </div>
-
   <div id="guest-view" class="hidden gv-page">
     <header class="gv-hero">
       <div style="max-width:540px;margin:0 auto">
-        <button id="hero-bell" type="button" onclick="ringBell()" class="bell-btn" aria-label="Ring Bell">
-          <svg width="46" height="46" viewBox="0 0 24 24" fill="#fde68a" stroke="#b45309" stroke-width="1.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-          <span id="g-bell-tip" style="font-size:10px;color:#fde68a;font-weight:700"></span>
-        </button>
+        <div style="display:inline-flex;flex-direction:column;align-items:center">
+          <div id="bell-chain" style="width:2px;height:18px;background:linear-gradient(180deg,rgba(253,230,138,.25),#fde68a);margin-bottom:-2px;transition:opacity .25s"></div>
+          <button id="hero-bell" type="button" class="bell-btn" aria-label="Ring Bell">
+            <svg width="46" height="46" viewBox="0 0 24 24" fill="#fde68a" stroke="#b45309" stroke-width="1.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span id="g-bell-tip" style="font-size:10px;color:#fde68a;font-weight:700"></span>
+          </button>
+        </div>
         <p id="g-blessing" style="font-size:13px;font-weight:700;color:#fde68a;margin:6px 0 4px"></p>
-        <p id="g-family-top" class="hidden" style="font-size:14px;font-weight:700;color:#fff;background:rgba(255,255,255,.14);display:inline-block;padding:5px 14px;border-radius:99px;margin:4px 0 6px"></p>
+        <p id="g-family-top" class="hidden" style="font-size:18px;font-weight:800;color:#fef3c7;background:rgba(255,255,255,.14);display:inline-block;padding:6px 16px;border-radius:99px;margin:6px 0 8px"></p>
         <p id="g-subtitle" class="gv-sub"></p>
         <h1 id="g-couple-names" class="serif sparkle-name"></h1>
         <div style="margin:12px 0;color:#fcd34d">✨ &#10022; ✨</div>
@@ -224,6 +235,7 @@
       <section id="g-venue-card" class="hidden gv-card"><h2 id="g-venue-title" class="serif" style="color:var(--hd);margin:0 0 8px;font-size:22px"></h2><p id="g-venue-full" style="font-size:15px;margin:0"></p><a id="g-map-btn" href="#" target="_blank" rel="noopener noreferrer" class="hidden gv-btn"></a></section>
       <section id="g-card-section" class="hidden gv-card"><h2 id="g-card-title" class="serif" style="color:var(--hd);margin:0 0 12px;font-size:22px"></h2><div id="g-card-container"></div></section>
       <section id="g-video-section" class="hidden gv-card"><h2 id="g-video-title" class="serif" style="color:var(--hd);margin:0 0 12px;font-size:22px"></h2><div id="g-video-container"></div></section>
+      <section id="g-slide-section" class="hidden gv-card"><h2 id="g-slide-title" class="serif" style="color:var(--hd);margin:0 0 12px;font-size:22px"></h2><div id="g-slide-stage" class="slide-stage" onclick="nextSlide()"></div><div id="g-slide-dots" class="slide-dots"></div><p id="g-slide-tip" style="font-size:11px;opacity:.7;margin:8px 0 0"></p></section>
       <section id="g-gallery-section" class="hidden gv-card"><h2 id="g-gallery-title" class="serif" style="color:var(--hd);margin:0 0 12px;font-size:22px"></h2><div id="g-gallery-grid" class="gv-gallery"></div></section>
       <section id="g-rsvp-card" class="hidden gv-card"><h2 id="g-rsvp-title" class="serif" style="color:var(--hd);margin:0 0 6px;font-size:22px"></h2><p id="g-rsvp-sub" style="font-size:14px;opacity:.85;margin:0"></p><a id="g-rsvp-btn" href="#" target="_blank" rel="noopener noreferrer" class="wa-btn"></a></section>
     </main>
@@ -233,7 +245,7 @@
   <div id="not-found-view" class="hidden" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center">
     <div class="card" style="max-width:340px"><h2 class="serif" style="margin:0 0 8px">Invitation Not Found</h2><p id="not-found-reason" style="font-size:14px;color:#78716c;margin:0">Link not found.</p></div>
   </div>
-  <script src="guest.js?v=4"></script>
-  <script src="app.js?v=4"></script>
+  <script src="guest.js?v=5"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>
