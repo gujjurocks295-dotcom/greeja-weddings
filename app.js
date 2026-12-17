@@ -114,7 +114,7 @@ async function loadDashboard(){
     updateQR(data.slug);
   }else{selectedDesign="kankotri";selectInviteLang("en");document.getElementById("countdown-date").value="";document.getElementById("whatsapp-num").value="";document.getElementById("family-host").value="";currentCardUrl="";currentShlokaUrl="";currentSlideUrls=[];currentGalleryUrls=[];addEventRow("Haldi Ceremony","","");addEventRow("Wedding Ceremony","","");updateQR("")}
   renderDesigns();renderCardStatus();renderShlokaStatus();renderVideoStatus();renderSlideGrid();renderGalleryGrid();
-}
+  }
 function invUrl(slug){return window.location.origin+window.location.pathname+"?invite="+encodeURIComponent(slug)}
 function updateQR(slug){
   var c=document.getElementById("qr-canvas"),ub=document.getElementById("live-invite-url"),pb=document.getElementById("preview-link-btn"),ph=document.getElementById("qr-placeholder-text");
@@ -131,17 +131,106 @@ function addEventRow(n,t,d){
 }
 function collectEvents(){var l=[];document.querySelectorAll("#events-container .ev-item").forEach(function(r){var n=r.querySelector(".ev-name").value.trim(),t=r.querySelector(".ev-time").value.trim(),d=r.querySelector(".ev-details").value.trim();if(n)l.push({name:n,time:t,details:d})});return l}
 
+var peState={resolve:null,bmp:null,file:null,scale:1,x:0,y:0,rot:0,bright:100,ratio:0,drag:false,lx:0,ly:0};
+function initPhotoEditor(){
+  var c=document.getElementById("pe-canvas");if(!c||c.dataset.bound)return;
+  c.dataset.bound="1";
+  c.addEventListener("pointerdown",function(e){e.preventDefault();peState.drag=true;peState.lx=e.clientX;peState.ly=e.clientY;c.setPointerCapture(e.pointerId)});
+  c.addEventListener("pointermove",function(e){if(!peState.drag)return;peState.x+=e.clientX-peState.lx;peState.y+=e.clientY-peState.ly;peState.lx=e.clientX;peState.ly=e.clientY;peDraw()});
+  function stop(){peState.drag=false}
+  c.addEventListener("pointerup",stop);c.addEventListener("pointercancel",stop);
+}
+function peDraw(){
+  var c=document.getElementById("pe-canvas");if(!c||!peState.bmp)return;
+  var bw=peState.bmp.width,bh=peState.bmp.height,rot90=(peState.rot%180!==0),iw=rot90?bh:bw,ih=rot90?bw:bh;
+  var r=peState.ratio||(iw/ih),cw=290,ch=Math.max(150,Math.min(350,Math.round(cw/r)));
+  c.width=cw*2;c.height=ch*2;c.style.width=cw+"px";c.style.height=ch+"px";
+  var ctx=c.getContext("2d");ctx.fillStyle="#1c1917";ctx.fillRect(0,0,c.width,c.height);
+  ctx.save();ctx.filter="brightness("+peState.bright+"%)";
+  ctx.translate(c.width/2+peState.x*2,c.height/2+peState.y*2);ctx.rotate(peState.rot*Math.PI/180);
+  var base=peState.ratio?Math.max(c.width/iw,c.height/ih):Math.min(c.width/iw,c.height/ih),s=base*peState.scale;
+  ctx.drawImage(peState.bmp,-bw*s/2,-bh*s/2,bw*s,bh*s);ctx.restore();
+}
+function peZoom(v){peState.scale=Number(v);peDraw()}
+function peBright(v){peState.bright=Number(v);peDraw()}
+function peRotate(){peState.rot=(peState.rot+90)%360;peState.x=0;peState.y=0;peDraw()}
+function peSetRatio(r){
+  peState.ratio=r;peState.x=0;peState.y=0;
+  [["pe-r-0",0],["pe-r-1",1],["pe-r-43",4/3],["pe-r-34",3/4]].forEach(function(it){
+    var b=document.getElementById(it[0]);if(b)b.className="btn "+(Math.abs(r-it[1])<0.02?"btn-dark":"btn-soft");
+  });
+  peDraw();
+}
+function peCleanup(){
+  document.getElementById("photo-editor-modal").classList.add("hidden");
+  if(peState.bmp&&peState.bmp.close)peState.bmp.close();
+  peState.bmp=null;peState.file=null;peState.resolve=null;
+}
+function peSkip(){var res=peState.resolve,f=peState.file;peCleanup();if(res)res(f)}
+function peCancel(){var res=peState.resolve;peCleanup();if(res)res(null)}
+function peApply(){
+  if(!peState.bmp)return peSkip();
+  var bw=peState.bmp.width,bh=peState.bmp.height,rot90=(peState.rot%180!==0),iw=rot90?bh:bw,ih=rot90?bw:bh;
+  var r=peState.ratio||(iw/ih),ow=r>=1?1280:Math.round(1280*r),oh=r>=1?Math.round(1280/r):1280;
+  var prev=document.getElementById("pe-canvas"),pw=prev.width/2,ph=prev.height/2;
+  var out=document.createElement("canvas");out.width=ow;out.height=oh;
+  var ctx=out.getContext("2d");ctx.fillStyle="#ffffff";ctx.fillRect(0,0,ow,oh);
+  ctx.filter="brightness("+peState.bright+"%)";
+  ctx.translate(ow/2+(peState.x/pw)*ow,oh/2+(peState.y/ph)*oh);ctx.rotate(peState.rot*Math.PI/180);
+  var base=peState.ratio?Math.max(ow/iw,oh/ih):Math.min(ow/iw,oh/ih),s=base*peState.scale;
+  ctx.drawImage(peState.bmp,-bw*s/2,-bh*s/2,bw*s,bh*s);
+  out.toBlob(function(blob){
+    var res=peState.resolve,orig=peState.file;peCleanup();
+    if(res)res(blob?new File([blob],orig.name.replace(/\.[^.]+$/,".jpg"),{type:"image/jpeg"}):orig);
+  },"image/jpeg",0.86);
+}
+async function openPhotoEditor(file,defRatio,title){
+  initPhotoEditor();
+  try{peState.bmp=await createImageBitmap(file)}catch(e){return file}
+  return new Promise(function(resolve){
+    peState.resolve=resolve;peState.file=file;peState.scale=1;peState.x=0;peState.y=0;peState.rot=0;peState.bright=100;
+    document.getElementById("pe-title").textContent=title||"Adjust & Crop Photo";
+    document.getElementById("pe-zoom").value="1";document.getElementById("pe-bright").value="100";
+    peSetRatio(defRatio||0);
+    document.getElementById("photo-editor-modal").classList.remove("hidden");
+  });
+}
 async function uploadBucket(raw,pref,comp){
   var f=comp?await compressImg(raw):raw;if(f.size>48*1024*1024)throw new Error("Max 48MB");
   var ext=f.name.split(".").pop().toLowerCase()||"bin",path=currentUser.id+"/"+pref+"-"+Date.now()+"-"+Math.random().toString(36).slice(2,6)+"."+ext;
   var u=await sb.storage.from("wedding-media").upload(path,f,{upsert:true});if(u.error)throw u.error;
   return sb.storage.from("wedding-media").getPublicUrl(path).data.publicUrl;
 }
-async function uploadCardFile(inp){var f=inp.files[0];if(!f)return;document.getElementById("card-status").textContent="Uploading...";try{currentCardUrl=await uploadBucket(f,"card",true);renderCardStatus();showToast("Uploaded! Tap Save.")}catch(e){document.getElementById("card-status").textContent=e.message;showToast(e.message,true)}}
+async function uploadCardFile(inp){
+  var f=inp.files[0];if(!f)return;
+  if(f.type.startsWith("image/")&&!f.type.includes("gif")){f=await openPhotoEditor(f,0,"Adjust Family Photo");if(!f){inp.value="";return}}
+  document.getElementById("card-status").textContent="Uploading...";
+  try{currentCardUrl=await uploadBucket(f,"card",true);renderCardStatus();showToast("Uploaded! Tap Save.")}catch(e){document.getElementById("card-status").textContent=e.message;showToast(e.message,true)}
+  inp.value="";
+}
 async function uploadShlokaFile(inp){var f=inp.files[0];if(!f)return;document.getElementById("shloka-status").textContent="Uploading...";try{currentShlokaUrl=await uploadBucket(f,"shloka",false);renderShlokaStatus();showToast("Shloka audio uploaded! Tap Save.")}catch(e){document.getElementById("shloka-status").textContent=e.message;showToast(e.message,true)}}
 async function uploadVideoFile(inp){var f=inp.files[0];if(!f)return;document.getElementById("video-status").textContent="Uploading...";try{document.getElementById("video-url-input").value=await uploadBucket(f,"video",false);renderVideoStatus();showToast("Uploaded! Tap Save.")}catch(e){document.getElementById("video-status").textContent=e.message;showToast(e.message,true)}}
-async function uploadSlideFiles(inp){var fs=Array.from(inp.files||[]);if(!fs.length)return;if(currentSlideUrls.length+fs.length>8){showToast("Max 8 slideshow photos!",true);fs=fs.slice(0,Math.max(0,8-currentSlideUrls.length))}if(!fs.length)return;showToast("Uploading "+fs.length+" slide(s)...");for(var i=0;i<fs.length;i++){try{currentSlideUrls.push(await uploadBucket(fs[i],"slide",true))}catch(e){showToast(e.message,true)}}inp.value="";renderSlideGrid();showToast("Slides uploaded! Tap Save.")}
-async function uploadGalleryFiles(inp){var fs=Array.from(inp.files||[]);if(!fs.length)return;showToast("Uploading "+fs.length+" photo(s)...");for(var i=0;i<fs.length;i++){try{currentGalleryUrls.push(await uploadBucket(fs[i],"photo",true))}catch(e){showToast(e.message,true)}}inp.value="";renderGalleryGrid();showToast("Uploaded! Tap Save.")}
+async function uploadSlideFiles(inp){
+  var fs=Array.from(inp.files||[]);if(!fs.length)return;
+  if(currentSlideUrls.length+fs.length>8){showToast("Max 8 slideshow photos!",true);fs=fs.slice(0,Math.max(0,8-currentSlideUrls.length))}
+  if(!fs.length)return;var cnt=0;
+  for(var i=0;i<fs.length;i++){
+    var f=await openPhotoEditor(fs[i],4/3,"Slideshow Photo ("+(i+1)+" of "+fs.length+")");if(!f)continue;
+    showToast("Uploading "+(i+1)+"/"+fs.length+"...");
+    try{currentSlideUrls.push(await uploadBucket(f,"slide",true));cnt++;renderSlideGrid()}catch(e){showToast(e.message,true)}
+  }
+  inp.value="";if(cnt)showToast("Slides uploaded! Tap Save.");
+}
+async function uploadGalleryFiles(inp){
+  var fs=Array.from(inp.files||[]);if(!fs.length)return;var cnt=0;
+  for(var i=0;i<fs.length;i++){
+    var f=await openPhotoEditor(fs[i],1,"Gallery Photo ("+(i+1)+" of "+fs.length+")");if(!f)continue;
+    showToast("Uploading "+(i+1)+"/"+fs.length+"...");
+    try{currentGalleryUrls.push(await uploadBucket(f,"photo",true));cnt++;renderGalleryGrid()}catch(e){showToast(e.message,true)}
+  }
+  inp.value="";if(cnt)showToast("Uploaded! Tap Save.");
+}
+
 function removeSlide(i){currentSlideUrls.splice(i,1);renderSlideGrid()}
 function removePhoto(i){currentGalleryUrls.splice(i,1);renderGalleryGrid()}
 function renderCardStatus(){document.getElementById("card-status").innerHTML=currentCardUrl?'Uploaded ✓ <a href="'+esc(currentCardUrl)+'" target="_blank" style="color:#881337">View</a> <button type="button" onclick="currentCardUrl=\'\';renderCardStatus()" style="color:#dc2626;border:0;background:none">Remove</button>':""}
