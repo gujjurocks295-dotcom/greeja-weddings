@@ -34,13 +34,14 @@
     #loading-view{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:linear-gradient(160deg,#5c0a1e,#881337 55%,#78350f);color:#fff}
     .spinner{width:34px;height:34px;border:3px solid #fde68a;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite;margin:16px auto 10px}
     @keyframes spin{to{transform:rotate(360deg)}}
+    .load-audio-btn{margin-top:16px;padding:10px 18px;border-radius:99px;border:1px solid rgba(253,230,138,.55);background:rgba(255,255,255,.14);color:#fde68a;font-size:13px;font-weight:700;cursor:pointer}
     .shloka{font-size:18px;line-height:1.85;font-weight:700;color:#fde68a;background:linear-gradient(90deg,#fde68a,#fff,#f59e0b,#fde68a);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shine 3s linear infinite}
     .sparkle-name{font-size:33px;line-height:1.3;margin:0;color:#fde68a;background:linear-gradient(90deg,#fff,#fde68a,#fff,#fcd34d);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shine 3s linear infinite;filter:drop-shadow(0 2px 10px rgba(251,191,36,.4))}
     @keyframes shine{to{background-position:200% center}}
-    .bell-btn{background:none;border:0;cursor:grab;padding:4px;display:inline-flex;flex-direction:column;align-items:center;transform-origin:top center;animation:sway 3s ease-in-out infinite;touch-action:none;user-select:none;-webkit-user-select:none}
+    .bell-btn{background:none;border:0;cursor:grab;padding:0 4px 4px;display:inline-flex;flex-direction:column;align-items:center;transform-origin:top center;animation:sway 3s ease-in-out infinite;touch-action:none;user-select:none;-webkit-user-select:none}
     .bell-btn:active{cursor:grabbing}
-    .ring-now{animation:ring .55s ease-in-out 3!important}
-    @keyframes sway{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+    .ring-now{animation:ring .55s ease-in-out 4!important}
+    @keyframes sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
     @keyframes ring{0%,100%{transform:rotate(0)}25%{transform:rotate(-22deg)}75%{transform:rotate(22deg)}}
     .auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(180deg,#fff1f2,#fffbeb)}
     .auth-box{width:100%;max-width:400px;background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.1);border:1px solid #ffe4e6}
@@ -74,7 +75,9 @@
     .gate-card{max-width:420px;width:100%;padding:30px 22px;border-radius:26px;border:2px solid rgba(253,230,138,.45);background:rgba(0,0,0,.22)}
     .enter-btn{margin-top:20px;padding:14px 26px;border-radius:99px;border:0;background:linear-gradient(90deg,#f59e0b,#fde68a);color:#451a03;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 6px 20px rgba(245,158,11,.4)}
     .gv-page{min-height:100vh;background:var(--pbg);color:var(--bd)}
-    .gv-hero{background:var(--hbg);color:#fff;text-align:center;padding:10px 20px 58px}
+    .gv-hero{background:var(--hbg);color:#fff;text-align:center;padding:0 20px 58px}
+    .parivar-big{font-size:clamp(24px,6.5vw,32px);font-weight:800;color:#fff;margin:8px 0 4px;line-height:1.25;text-shadow:0 2px 14px rgba(251,191,36,.5)}
+    .wel-def{font-size:15px;font-weight:700;color:#fde68a;margin:0 0 10px;letter-spacing:.5px}
     .gv-sub{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#fef3c7;margin:6px 0 8px}
     .gv-kicker{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--ac);margin:0 0 8px}
     .lang-gu .gv-sub,.lang-gu .gv-kicker,.lang-gu .cd-box span{letter-spacing:0!important;text-transform:none}
@@ -95,6 +98,7 @@
     .slide-dots{display:flex;justify-content:center;gap:6px;margin-top:10px;flex-wrap:wrap}
     .s-dot{width:8px;height:8px;border-radius:99px;background:var(--cbr);cursor:pointer;transition:all .3s ease}
     .s-dot.active{width:22px;background:var(--ac)}
+    .audio-fab{position:fixed;bottom:18px;right:16px;z-index:55;width:44px;height:44px;border-radius:50%;border:2px solid #fde68a;background:rgba(0,0,0,.65);color:#fff;font-size:18px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)}
   </style>
 </head>
 <body>
@@ -106,6 +110,7 @@
       <div class="shloka">॥ वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ ।<br/>निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा ॥</div>
       <div id="loading-spinner" class="spinner"></div>
       <p id="loading-status" style="font-size:13px;color:#fef3c7;margin:0">Preparing Celebration...</p>
+      <button id="loading-audio-btn" type="button" onpointerdown="event.stopPropagation()" onclick="tapLoadingAudio()" class="load-audio-btn">🔊 Tap for Shloka Music</button>
     </div>
   </div>
 
@@ -113,7 +118,8 @@
     <div class="gate-card">
       <div style="font-size:28px;margin-bottom:6px">✨ 🙏 ✨</div>
       <div class="shloka">॥ वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ ।<br/>निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा ॥</div>
-      <p id="gate-family" class="hidden" style="margin:18px 0 0;font-size:18px;font-weight:700;color:#fff;line-height:1.5"></p>
+      <p id="gate-family" class="hidden serif parivar-big" style="margin-top:16px"></p>
+      <p id="gate-welcome-default" class="wel-def" style="margin-top:4px"></p>
       <button id="gate-enter-btn" type="button" onclick="enterInvitation()" class="enter-btn">🔔 Tap to Enter</button>
     </div>
   </div>
@@ -162,8 +168,8 @@
             <div><label id="lbl-bride" class="lbl">Bride Name *</label><input id="bride-name" required class="inp" placeholder="Bhumika / ભૂમિકા" /></div>
             <div><label id="lbl-groom" class="lbl">Groom Name *</label><input id="groom-name" required class="inp" placeholder="Mehul / મેહુલ" /></div>
           </div>
-          <label id="lbl-family" class="lbl">Big Top Welcome Heading (e.g., Welcoming by Devganiya Parivar)</label>
-          <input id="family-host" class="inp" placeholder="e.g., Welcoming by Devganiya Parivar / દેવગણિયા પરિવાર આપનું સ્વાગત કરે છે" />
+          <label id="lbl-family" class="lbl">Parivar Name (Editable - e.g., Devganiya Parivar)</label>
+          <input id="family-host" class="inp" placeholder="e.g., Devganiya Parivar / દેવગણિયા પરિવાર" />
           <div class="row2">
             <div><label id="lbl-slug" class="lbl">Link Name (English) *</label><input id="slug-input" required class="inp" placeholder="mehul-weds-bhumika" /></div>
             <div><label id="lbl-date" class="lbl">Wedding Date Text</label><input id="wedding-date" class="inp" placeholder="24 Jan 2027" /></div>
@@ -194,9 +200,11 @@
           <div id="events-container"></div>
         </section>
         <section class="card">
-          <h3 id="sec-4-title" class="serif" style="margin:0 0 8px">4. Card, Video, Slideshow &amp; Photos</h3>
-          <label id="lbl-card-upload" class="lbl">Invitation Card (Image / PDF)</label>
+          <h3 id="sec-4-title" class="serif" style="margin:0 0 8px">4. Family Photo, Shloka Audio, Video &amp; Photos</h3>
+          <label id="lbl-card-upload" class="lbl">Family Photo (Image)</label>
           <input id="card-file-input" type="file" accept="image/*,.pdf" onchange="uploadCardFile(this)" style="font-size:12px;width:100%" /><div id="card-status" style="font-size:12px;color:#57534e;margin-top:4px"></div>
+          <label id="lbl-shloka-upload" class="lbl" style="margin-top:14px">Sanskrit Shloka Singing Audio (MP3 - Optional)</label>
+          <input id="shloka-file-input" type="file" accept="audio/*" onchange="uploadShlokaFile(this)" style="font-size:12px;width:100%" /><div id="shloka-status" style="font-size:12px;color:#57534e;margin-top:4px"></div>
           <label id="lbl-video-upload" class="lbl" style="margin-top:14px">YouTube Link or Short Video (Max 45MB)</label>
           <input id="video-url-input" type="url" class="inp" placeholder="https://youtu.be/..." style="margin-bottom:6px" />
           <input id="video-file-input" type="file" accept="video/*" onchange="uploadVideoFile(this)" style="font-size:12px;width:100%" /><div id="video-status" style="font-size:12px;color:#57534e;margin-top:4px"></div>
@@ -210,22 +218,41 @@
     </main>
   </div>
   <div id="guest-view" class="hidden gv-page">
+    <button id="audio-toggle-btn" type="button" onclick="toggleShlokaAudio()" class="audio-fab" aria-label="Toggle Music">🔊</button>
     <header class="gv-hero">
       <div style="max-width:540px;margin:0 auto">
         <div style="display:inline-flex;flex-direction:column;align-items:center">
-          <div id="bell-chain" style="width:2px;height:18px;background:linear-gradient(180deg,rgba(253,230,138,.25),#fde68a);margin-bottom:-2px;transition:opacity .25s"></div>
+          <svg id="bell-chain" width="28" height="46" viewBox="0 0 28 46" style="display:block;margin:0 auto -6px;transition:opacity .25s">
+            <defs><linearGradient id="cG" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#b45309"/><stop offset="50%" stop-color="#fef08a"/><stop offset="100%" stop-color="#92400e"/></linearGradient></defs>
+            <ellipse cx="14" cy="4" rx="5" ry="6" fill="none" stroke="url(#cG)" stroke-width="2.6"/>
+            <line x1="14" y1="8" x2="14" y2="19" stroke="url(#cG)" stroke-width="3" stroke-linecap="round"/>
+            <ellipse cx="14" cy="23" rx="5" ry="6" fill="none" stroke="url(#cG)" stroke-width="2.6"/>
+            <line x1="14" y1="27" x2="14" y2="38" stroke="url(#cG)" stroke-width="3" stroke-linecap="round"/>
+            <ellipse cx="14" cy="41" rx="4.5" ry="5" fill="none" stroke="url(#cG)" stroke-width="2.5"/>
+          </svg>
           <button id="hero-bell" type="button" class="bell-btn" aria-label="Ring Bell">
-            <svg width="46" height="46" viewBox="0 0 24 24" fill="#fde68a" stroke="#b45309" stroke-width="1.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-            <span id="g-bell-tip" style="font-size:10px;color:#fde68a;font-weight:700"></span>
+            <svg width="72" height="78" viewBox="0 0 80 86">
+              <defs>
+                <linearGradient id="bG" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#92400e"/><stop offset="28%" stop-color="#fde68a"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="85%" stop-color="#b45309"/><stop offset="100%" stop-color="#78350f"/></linearGradient>
+                <linearGradient id="bR" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fde68a"/><stop offset="100%" stop-color="#78350f"/></linearGradient>
+              </defs>
+              <circle cx="40" cy="8" r="6" fill="none" stroke="url(#bG)" stroke-width="3.2"/>
+              <path d="M35 14 L45 14 L47 21 L33 21 Z" fill="url(#bG)"/>
+              <path d="M33 21 C23 23 21 36 18 52 L11 66 C10 69 12 72 16 72 L64 72 C68 72 70 69 69 66 L62 52 C59 36 57 23 47 21 Z" fill="url(#bG)" stroke="#78350f" stroke-width="1"/>
+              <rect x="21" y="45" width="38" height="4" rx="2" fill="#fef08a" opacity=".75"/>
+              <ellipse cx="40" cy="72" rx="26" ry="4" fill="url(#bR)"/>
+              <circle cx="40" cy="78" r="5.5" fill="#fde68a" stroke="#78350f" stroke-width="1.2"/>
+            </svg>
+            <span id="g-bell-tip" style="font-size:10px;color:#fde68a;font-weight:700;margin-top:2px"></span>
           </button>
         </div>
-        <p id="g-blessing" style="font-size:13px;font-weight:700;color:#fde68a;margin:6px 0 4px"></p>
-        <p id="g-family-top" class="hidden" style="font-size:18px;font-weight:800;color:#fef3c7;background:rgba(255,255,255,.14);display:inline-block;padding:6px 16px;border-radius:99px;margin:6px 0 8px"></p>
+        <p id="g-blessing" style="font-size:14px;font-weight:700;color:#fde68a;margin:8px 0 4px"></p>
+        <p id="g-family-top" class="hidden serif parivar-big"></p>
+        <p id="g-welcome-default" class="wel-def"></p>
         <p id="g-subtitle" class="gv-sub"></p>
         <h1 id="g-couple-names" class="serif sparkle-name"></h1>
         <div style="margin:12px 0;color:#fcd34d">✨ &#10022; ✨</div>
         <p id="g-wedding-date" style="font-size:17px;font-weight:700;color:#fef3c7;margin:0"></p>
-        <p id="g-venue-short" style="font-size:14px;opacity:.85;margin:6px 0 0"></p>
         <div id="g-countdown" class="hidden cd-row"></div>
       </div>
     </header>
@@ -245,7 +272,7 @@
   <div id="not-found-view" class="hidden" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center">
     <div class="card" style="max-width:340px"><h2 class="serif" style="margin:0 0 8px">Invitation Not Found</h2><p id="not-found-reason" style="font-size:14px;color:#78716c;margin:0">Link not found.</p></div>
   </div>
-  <script src="guest.js?v=5"></script>
-  <script src="app.js?v=5"></script>
+  <script src="guest.js?v=6"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>
