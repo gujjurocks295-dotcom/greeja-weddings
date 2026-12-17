@@ -1,4 +1,4 @@
-var cdTimer=null, audioCtx=null, shlokaAudio=null, vidObs=null, slideTimer=null, slideIdx=0, slideImgs=[], slideDots=[];
+var cdTimer=null, audioCtx=null, shlokaAudio=null, droneTimer=null, vidObs=null, slideTimer=null, slideIdx=0, slideImgs=[], slideDots=[], customShlokaUrl="", musicMuted=false, shlokaStarted=false;
 var DESIGNS=[
   {id:"kankotri",name:"Kankotri Classic",gu:"શુભ કંકોત્રી",bg:"linear-gradient(90deg,#991b1b,#d97706)"},
   {id:"royal-maroon",name:"Royal Rajwadi",gu:"રોયલ રજવાડી",bg:"linear-gradient(90deg,#4c0519,#be123c)"},
@@ -7,8 +7,8 @@ var DESIGNS=[
   {id:"midnight-gold",name:"Midnight Velvet",gu:"મિડનાઇટ ગોલ્ડ",bg:"linear-gradient(90deg,#0f172a,#d97706)"}
 ];
 var GL={
-  en:{blessing:"",sub:"We Are Getting Married",weds:"&",wel:"Invitation",ev:"Wedding Celebrations",ven:"Venue",map:"Open in Google Maps ↗",card:"Official Wedding Card",pdf:"View / Download Card (PDF) ↗",full:"Open Full Card ↗",vid:"Our Wedding Film",wvid:"Watch Wedding Film ↗",tapRestart:"Tap video to restart from beginning",slideT:"Special Moments",slideTip:"Auto-plays • Tap photo to switch",gal:"Memories Gallery",rsvpT:"RSVP / Confirm Attendance",rsvpS:"Let the family know you're coming!",rsvpB:"💬 Confirm on WhatsApp",enter:"🔔 Tap to Enter Celebration",bellTip:"Tap or Throw Bell",cd:["Days","Hrs","Min","Sec"],today:"🎉 Today is the Wedding Day!",married:"✨ Happily Married!",foot:"Crafted with ❤️ by GreeJa Wedding Studio"},
-  gu:{blessing:"॥ શ્રી ગણેશાય નમઃ ॥",sub:"શુભ લગ્ન આમંત્રણ",weds:"સંગ",wel:"સ્નેહભર્યું આમંત્રણ",ev:"માંગલિક પ્રસંગો",ven:"શુભ સ્થળ",map:"ગૂગલ મેપ્સમાં રસ્તો જુઓ ↗",card:"લગ્ન કંકોત્રી",pdf:"લગ્ન કંકોત્રી જુઓ (PDF) ↗",full:"પૂરી કંકોત્રી જુઓ ↗",vid:"અમારો લગ્ન વિડીયો",wvid:"વિડીયો જુઓ ↗",tapRestart:"ફરીથી શરૂ કરવા વિડીયો પર ટચ કરો",slideT:"ખાસ યાદગાર ક્ષણો",slideTip:"આપોઆપ બદલાશે • ફોટો બદલવા ટચ કરો",gal:"યાદગાર ફોટો ગેલેરી",rsvpT:"આપશ્રીની ઉપસ્થિતિ જણાવશો",rsvpS:"પરિવારને WhatsApp પર શુભેચ્છા / હાજરી જણાવો",rsvpB:"💬 WhatsApp પર હાજરી જણાવો",enter:"🔔 આમંત્રણ ખોલો",bellTip:"ઘંટડી વગાડો અથવા ફેંકો",cd:["દિવસ","કલાક","મિનિટ","સેકન્ડ"],today:"🎉 આજે શુભ લગ્ન દિવસ છે!",married:"✨ શુભ લગ્ન સંપન્ન!",foot:"❤️ થી ડિજિટલ કંકોત્રી — GreeJa Wedding Studio"}
+  en:{blessing:"॥ Shree Ganeshay Namah ॥",welDefault:"Heartily Welcomes You",sub:"We Are Getting Married",weds:"&",wel:"Invitation",ev:"Wedding Celebrations",ven:"Venue",map:"Open in Google Maps ↗",card:"Family Photo",pdf:"View / Download Photo ↗",full:"Open Full Photo ↗",vid:"Our Wedding Film",wvid:"Watch Wedding Film ↗",tapRestart:"Tap video to restart from beginning",slideT:"Special Moments",slideTip:"Auto-plays • Tap photo to switch",gal:"Memories Gallery",rsvpT:"RSVP / Confirm Attendance",rsvpS:"Let the family know you're coming!",rsvpB:"💬 Confirm on WhatsApp",enter:"🔔 Tap to Enter Celebration",bellTip:"Tap or Pull Bell",loadAudio:"🔊 Tap for Shloka Music",loadAudioOn:"🔊 Shloka Playing...",cd:["Days","Hrs","Min","Sec"],today:"🎉 Today is the Wedding Day!",married:"✨ Happily Married!",foot:"Crafted with ❤️ by GreeJa Wedding Studio"},
+  gu:{blessing:"॥ શ્રી ગણેશાય નમઃ ॥",welDefault:"આપનું હાર્દિક સ્વાગત કરે છે",sub:"શુભ લગ્ન આમંત્રણ",weds:"સંગ",wel:"સ્નેહભર્યું આમંત્રણ",ev:"માંગલિક પ્રસંગો",ven:"શુભ સ્થળ",map:"ગૂગલ મેપ્સમાં રસ્તો જુઓ ↗",card:"પરિવારનો ફોટો",pdf:"ફોટો જુઓ / ડાઉનલોડ કરો ↗",full:"પૂરો ફોટો જુઓ ↗",vid:"અમારો લગ્ન વિડીયો",wvid:"વિડીયો જુઓ ↗",tapRestart:"ફરીથી શરૂ કરવા વિડીયો પર ટચ કરો",slideT:"ખાસ યાદગાર ક્ષણો",slideTip:"આપોઆપ બદલાશે • ફોટો બદલવા ટચ કરો",gal:"યાદગાર ફોટો ગેલેરી",rsvpT:"આપશ્રીની ઉપસ્થિતિ જણાવશો",rsvpS:"પરિવારને WhatsApp પર શુભેચ્છા / હાજરી જણાવો",rsvpB:"💬 WhatsApp પર હાજરી જણાવો",enter:"🔔 આમંત્રણ ખોલો",bellTip:"ઘંટડી વગાડો",loadAudio:"🔊 શ્લોક સંગીત સાંભળવા ટચ કરો",loadAudioOn:"🔊 શ્લોક શરૂ છે...",cd:["દિવસ","કલાક","મિનિટ","સેકન્ડ"],today:"🎉 આજે શુભ લગ્ન દિવસ છે!",married:"✨ શુભ લગ્ન સંપન્ન!",foot:"❤️ થી ડિજિટલ કંકોત્રી — GreeJa Wedding Studio"}
 };
 
 function esc(s){return String(s||"").replace(/[&<>"']/g,function(m){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[m]})}
@@ -25,31 +25,14 @@ function playBellSound(){
     if(!audioCtx)audioCtx=new AC();
     if(audioCtx.state==="suspended")audioCtx.resume();
     var now=audioCtx.currentTime;
-    [523.25,1046.5,1567.98,2093].forEach(function(freq,idx){
-      var osc=audioCtx.createOscillator(),g=audioCtx.createGain();
-      osc.type="sine";osc.frequency.setValueAtTime(freq,now);
-      g.gain.setValueAtTime(0.22/(idx+1),now);
-      g.gain.exponentialRampToValueAtTime(0.0001,now+2.4);
-      osc.connect(g);g.connect(audioCtx.destination);
-      osc.start(now);osc.stop(now+2.5);
-    });
-  }catch(e){}
-}
-
-function playSacredDrone(){
-  try{
-    var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
-    if(!audioCtx)audioCtx=new AC();
-    if(audioCtx.state==="suspended")audioCtx.resume();
-    var now=audioCtx.currentTime;
-    [261.63,329.63,392.00,523.25].forEach(function(f,i){
-      var o=audioCtx.createOscillator(),g=audioCtx.createGain();
-      o.type="triangle";o.frequency.setValueAtTime(f,now);
-      g.gain.setValueAtTime(0.001,now);
-      g.gain.linearRampToValueAtTime(0.07/(i+1),now+0.5);
-      g.gain.exponentialRampToValueAtTime(0.0001,now+3.8);
-      o.connect(g);g.connect(audioCtx.destination);
-      o.start(now);o.stop(now+4);
+    [{f:440,g:0.24,d:3.2},{f:443,g:0.14,d:3.0},{f:880,g:0.14,d:2.6},{f:1214,g:0.09,d:2.1},{f:1694,g:0.06,d:1.6},{f:2376,g:0.03,d:1.1}].forEach(function(p){
+      var osc=audioCtx.createOscillator(),gn=audioCtx.createGain();
+      osc.type="sine";osc.frequency.setValueAtTime(p.f,now);
+      gn.gain.setValueAtTime(0.001,now);
+      gn.gain.linearRampToValueAtTime(p.g,now+0.015);
+      gn.gain.exponentialRampToValueAtTime(0.0001,now+p.d);
+      osc.connect(gn);gn.connect(audioCtx.destination);
+      osc.start(now);osc.stop(now+p.d+0.05);
     });
   }catch(e){}
 }
@@ -58,6 +41,76 @@ function ringBell(){
   playBellSound();
   var b=document.getElementById("hero-bell");
   if(b){b.classList.remove("ring-now");void b.offsetWidth;b.classList.add("ring-now")}
+}
+function playSacredDroneOnce(){
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    if(!audioCtx)audioCtx=new AC();
+    if(audioCtx.state==="suspended")audioCtx.resume();
+    var now=audioCtx.currentTime;
+    [196.00,261.63,329.63,392.00,523.25].forEach(function(f,i){
+      var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+      o.type=i<2?"triangle":"sine";o.frequency.setValueAtTime(f,now);
+      g.gain.setValueAtTime(0.001,now);
+      g.gain.linearRampToValueAtTime(0.055/(i+1),now+0.7);
+      g.gain.exponentialRampToValueAtTime(0.0001,now+3.9);
+      o.connect(g);g.connect(audioCtx.destination);
+      o.start(now);o.stop(now+4.0);
+    });
+  }catch(e){}
+}
+
+function playSacredSingingFallback(){
+  if(musicMuted)return;
+  playSacredDroneOnce();
+  if(droneTimer)clearInterval(droneTimer);
+  droneTimer=setInterval(function(){if(!musicMuted)playSacredDroneOnce()},3600);
+  try{
+    if("speechSynthesis"in window&&!window.speechSynthesis.speaking){
+      var u=new SpeechSynthesisUtterance("वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ । निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा ॥");
+      u.lang="hi-IN";u.rate=0.76;u.pitch=0.92;
+      window.speechSynthesis.speak(u);
+    }
+  }catch(e){}
+}
+
+function stopShlokaAudio(){
+  if(droneTimer){clearInterval(droneTimer);droneTimer=null}
+  try{if(shlokaAudio){shlokaAudio.pause();shlokaAudio.currentTime=0}}catch(e){}
+  try{if("speechSynthesis"in window)window.speechSynthesis.cancel()}catch(e){}
+  shlokaStarted=false;
+}
+
+function playShlokaMusic(forceRestart){
+  if(musicMuted)return;
+  if(shlokaAudio&&!shlokaAudio.paused&&!forceRestart)return;
+  if(forceRestart)stopShlokaAudio();
+  shlokaStarted=true;
+  var src=customShlokaUrl||"shloka.mp3";
+  try{
+    shlokaAudio=new Audio(src);
+    shlokaAudio.loop=true;
+    shlokaAudio.play().catch(function(){playSacredSingingFallback()});
+  }catch(e){playSacredSingingFallback()}
+}
+
+function updateAudioBtn(){
+  var btn=document.getElementById("audio-toggle-btn");
+  if(btn)btn.textContent=musicMuted?"🔇":"🔊";
+}
+
+function toggleShlokaAudio(){
+  musicMuted=!musicMuted;
+  if(musicMuted)stopShlokaAudio();
+  else playShlokaMusic(true);
+  updateAudioBtn();
+}
+
+function tapLoadingAudio(){
+  musicMuted=false;
+  playShlokaMusic(true);
+  var lb=document.getElementById("loading-audio-btn");
+  if(lb)lb.textContent="🔊 Shloka Playing...";
 }
 
 function initThrowableBell(){
@@ -106,20 +159,13 @@ function initThrowableBell(){
   b.addEventListener("pointercancel",release);
 }
 
-function stopShlokaAudio(){try{if(shlokaAudio){shlokaAudio.pause();shlokaAudio.currentTime=0}}catch(e){}}
-function playShlokaMusic(){
-  try{
-    shlokaAudio=new Audio("shloka.mp3");
-    shlokaAudio.play().catch(function(){playSacredDrone()});
-  }catch(e){playSacredDrone()}
-}
-
 function enterInvitation(){
-  playBellSound();
-  playShlokaMusic();
   document.getElementById("shloka-gate").classList.add("hidden");
   document.getElementById("guest-view").classList.remove("hidden");
+  updateAudioBtn();
+  playShlokaMusic(false);
   initThrowableBell();
+  setTimeout(ringBell,120);
   setupVideoAutoPlay();
 }
 
@@ -143,7 +189,6 @@ function restartVideo(){
   var v=document.getElementById("g-video-el");
   if(v){stopShlokaAudio();v.currentTime=0;v.muted=false;v.play().catch(function(){})}
 }
-
 function showSlide(n){
   if(!slideImgs.length)return;
   slideIdx=(n+slideImgs.length)%slideImgs.length;
@@ -189,22 +234,28 @@ function renderGuestView(data){
   hideAll();
   if(!data){if(_guestFetchError)document.getElementById("not-found-reason").textContent="Could not load ("+_guestFetchError+").";document.getElementById("not-found-view").classList.remove("hidden");return}
   var p=(data.theme_color||"royal-maroon|en").split("|"),did=DESIGNS.some(function(x){return x.id===p[0]})?p[0]:"royal-maroon",lang=p[1]==="gu"?"gu":"en",L=GL[lang],family=(p[4]||"").trim();
+  var allImgs=Array.isArray(data.gallery_urls)?data.gallery_urls:[];
+  var shlokaItem=allImgs.find(function(u){return u.indexOf("shloka::")===0});
+  customShlokaUrl=shlokaItem?safeUrl(shlokaItem.slice(8)):"";
+  if(customShlokaUrl&&shlokaStarted&&!musicMuted)playShlokaMusic(true);
+
   var gv=document.getElementById("guest-view"),gate=document.getElementById("shloka-gate");
   gv.className="gv-page theme-"+did+(lang==="gu"?" lang-gu":"");
   gate.className="gate-wrap theme-"+did+(lang==="gu"?" lang-gu":"");
   gate.classList.remove("hidden");
 
   document.getElementById("gate-family").textContent=family;document.getElementById("gate-family").classList.toggle("hidden",!family);
+  document.getElementById("gate-welcome-default").textContent=L.welDefault;
   document.getElementById("gate-enter-btn").textContent=L.enter;
   document.title=data.bride_name+" "+L.weds+" "+data.groom_name;
 
   document.getElementById("g-blessing").textContent=L.blessing;
   document.getElementById("g-bell-tip").textContent=L.bellTip;
   document.getElementById("g-family-top").textContent=family;document.getElementById("g-family-top").classList.toggle("hidden",!family);
+  document.getElementById("g-welcome-default").textContent=L.welDefault;
   document.getElementById("g-subtitle").textContent=L.sub;
   document.getElementById("g-couple-names").textContent=data.bride_name+" "+L.weds+" "+data.groom_name;
   document.getElementById("g-wedding-date").textContent=data.wedding_date||"";
-  document.getElementById("g-venue-short").textContent=data.venue_name||"";
   document.getElementById("g-footer").innerHTML=L.foot+'<br/><a href="tel:+917069505312" style="color:inherit;font-weight:700;text-decoration:none;display:inline-block;margin-top:6px">📞 +91 7069505312</a>';
   startCountdown(p[2],L);
 
@@ -226,9 +277,8 @@ function renderGuestView(data){
     else{vc.innerHTML='<a href="'+esc(vu)+'" target="_blank" class="gv-btn">'+L.wvid+'</a>'}
     document.getElementById("g-video-section").classList.remove("hidden");
   }
-  var allImgs=Array.isArray(data.gallery_urls)?data.gallery_urls:[];
   var slides=allImgs.filter(function(u){return u.indexOf("slide::")===0}).map(function(u){return u.slice(7)});
-  var photos=allImgs.filter(function(u){return u.indexOf("slide::")!==0});
+  var photos=allImgs.filter(function(u){return u.indexOf("slide::")!==0&&u.indexOf("shloka::")!==0});
   document.getElementById("g-slide-title").textContent=L.slideT;document.getElementById("g-slide-tip").textContent=L.slideTip;
   setupSlideshow(slides);
   if(photos.length){
@@ -245,3 +295,9 @@ function renderGuestView(data){
     document.getElementById("g-rsvp-card").classList.remove("hidden");
   }
 }
+
+if(typeof _inviteSlug!=="undefined"&&_inviteSlug){
+  try{playShlokaMusic(false)}catch(e){}
+  var _lv=document.getElementById("loading-view");
+  if(_lv)_lv.addEventListener("pointerdown",function(){tapLoadingAudio()},{once:true});
+    }
