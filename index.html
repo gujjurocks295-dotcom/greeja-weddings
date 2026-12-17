@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GreeJa Wedding Studio — Digital QR Invitations</title>
+
+  <script>
+    // ============================================================
+    // ONLY EDIT LINE 13 BELOW: Paste your Publishable Key inside quotes
+    // ============================================================
+    const SUPABASE_URL = "https://ywejbqymudoktgaacwxf.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_IDS71hyrAn42mNzh9ZlfQw_R6NmRPR7";
+  </script>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-serif-wedding { font-family: 'Playfair Display', serif; }
+    .theme-royal-maroon { --bg-hero: linear-gradient(135deg, #5c0a1e 0%, #8b1538 50%, #430614 100%); --accent: #8b1538; --accent-light: #fdf2f4; --gold: #d4af37; }
+    .theme-emerald-gold { --bg-hero: linear-gradient(135deg, #064e3b 0%, #047857 50%, #022c22 100%); --accent: #047857; --accent-light: #ecfdf5; --gold: #d4af37; }
+    .theme-blush-rose { --bg-hero: linear-gradient(135deg, #831843 0%, #be185d 50%, #500724 100%); --accent: #be185d; --accent-light: #fdf2f8; --gold: #eab308; }
+    .hero-bg { background: var(--bg-hero); }
+    .accent-bg { background-color: var(--accent); }
+    .accent-text { color: var(--accent); }
+    .accent-soft { background-color: var(--accent-light); }
+  </style>
+</head>
+<body class="bg-stone-50 text-stone-800 min-h-screen">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-full shadow-xl text-white text-sm font-medium transition-all"></div>
+
+  <!-- Lightbox Modal for Guest Photos -->
+  <div id="lightbox" class="fixed inset-0 bg-black/90 z-50 hidden items-center justify-center p-4" onclick="closeLightbox()">
+    <button class="absolute top-4 right-4 text-white text-3xl font-bold px-3 py-1">&times;</button>
+    <img id="lightbox-img" src="" alt="Wedding Memory" class="max-w-full max-h-[85vh] rounded-xl shadow-2xl object-contain" />
+  </div>
+
+  <!-- 1. LOADING SCREEN -->
+  <div id="loading-view" class="min-h-screen flex flex-col items-center justify-center p-6 text-center">
+    <div class="w-10 h-10 border-4 border-rose-800 border-t-transparent rounded-full animate-spin mb-4"></div>
+    <p class="text-stone-600 font-medium">Loading GreeJa Wedding Studio...</p>
+  </div>
+
+  <!-- CONFIG WARNING -->
+  <div id="config-warning" class="hidden max-w-md mx-auto mt-10 p-6 bg-amber-50 border border-amber-300 rounded-2xl text-amber-900">
+    <h2 class="font-bold text-lg mb-2">Setup Almost Done!</h2>
+    <p class="text-sm">Please edit <b>index.html</b> and replace <code>PASTE_YOUR_PUBLISHABLE_KEY_HERE</code> on line 13 with your Supabase Publishable Key.</p>
+  </div>
+
+  <!-- 2. CUSTOMER LOGIN SCREEN -->
+  <div id="auth-view" class="hidden min-h-screen flex flex-col items-center justify-center px-4 py-10 bg-gradient-to-b from-rose-50 via-stone-50 to-amber-50">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-rose-100 overflow-hidden">
+      <div class="bg-gradient-to-r from-rose-900 via-rose-800 to-amber-700 p-7 text-center text-white">
+        <p class="text-xs uppercase tracking-[0.25em] text-amber-200 mb-1">Digital QR Invitations</p>
+        <h1 class="font-serif-wedding text-3xl font-bold">GreeJa Wedding Studio</h1>
+        <p class="text-rose-100 text-sm mt-2">Log in to manage your wedding card, photos &amp; QR code</p>
+      </div>
+
+      <form id="login-form" class="p-6 sm:p-8 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">Customer Email</label>
+          <input id="login-email" type="email" required placeholder="couple@example.com"
+            class="w-full px-4 py-3 rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-rose-800 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">Password</label>
+          <input id="login-password" type="password" required placeholder="••••••••"
+            class="w-full px-4 py-3 rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-rose-800 text-sm" />
+        </div>
+        <button id="login-btn" type="submit"
+          class="w-full py-3.5 rounded-xl bg-rose-900 hover:bg-rose-800 text-white font-semibold shadow-md transition active:scale-[0.99]">
+          Sign In to Dashboard
+        </button>
+        <p id="login-error" class="hidden text-sm text-red-600 text-center bg-red-50 p-2.5 rounded-xl"></p>
+      </form>
+
+      <div class="px-6 pb-6 text-center text-xs text-stone-400">
+        Want a custom QR wedding website? Contact GreeJa Wedding Studio for your account.
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. CUSTOMER DASHBOARD (PRIVATE) -->
+  <div id="dashboard-view" class="hidden pb-16">
+    <!-- Top Bar -->
+    <header class="bg-white border-b border-stone-200 sticky top-0 z-30">
+      <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between">
+        <div>
+          <h1 class="font-serif-wedding text-lg font-bold text-rose-900">GreeJa Wedding Studio</h1>
+          <p id="user-email-label" class="text-xs text-stone-500 truncate max-w-[200px]"></p>
+        </div>
+        <button onclick="handleLogout()" class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700">
+          Log Out
+        </button>
+      </div>
+    </header>
+
+    <main class="max-w-3xl mx-auto px-4 mt-5 space-y-6">
+      <!-- QR Code & Live Link Card -->
+      <section id="qr-section" class="bg-white rounded-3xl shadow-sm border border-rose-100 p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row items-center gap-5">
+          <div class="bg-white p-3 rounded-2xl border-2 border-dashed border-amber-400 shrink-0 text-center">
+            <canvas id="qr-canvas" class="w-40 h-40 mx-auto rounded-lg"></canvas>
+            <p id="qr-placeholder-text" class="text-xs text-stone-400 mt-1 hidden">Save details below to generate QR</p>
+          </div>
+          <div class="flex-1 text-center sm:text-left w-full">
+            <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 mb-2">
+              Print-Ready QR Code
+            </span>
+            <h2 class="font-serif-wedding text-xl font-bold text-stone-800">Your Guest Invitation Link</h2>
+            <p id="live-invite-url" class="text-xs text-rose-800 bg-rose-50 px-3 py-2 rounded-xl mt-2 break-all font-mono">
+              Enter your details below and save to generate your link
+            </p>
+            <div class="flex flex-wrap gap-2 mt-4 justify-center sm:justify-start">
+              <button type="button" onclick="downloadQR()" class="px-4 py-2.5 rounded-xl bg-rose-900 text-white text-xs font-semibold hover:bg-rose-800">
+                Download QR (PNG)
+              </button>
+              <button type="button" onclick="copyInviteLink()" class="px-4 py-2.5 rounded-xl bg-stone-100 text-stone-700 text-xs font-semibold hover:bg-stone-200">
+                Copy Link
+              </button>
+              <a id="preview-link-btn" href="#" target="_blank" class="px-4 py-2.5 rounded-xl border border-rose-200 text-rose-900 text-xs font-semibold hover:bg-rose-50">
+                Preview Guest View ↗
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Wedding Details Form -->
+      <form id="wedding-form" class="space-y-6">
+        <!-- Couple & Link -->
+        <section class="bg-white rounded-3xl shadow-sm border border-stone-200 p-5 sm:p-6 space-y-4">
+          <h3 class="font-serif-wedding text-lg font-bold text-stone-800 border-b pb-2">1. Couple &amp; Website Link</h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-stone-600 mb-1">Bride Name *</label>
+              <input id="bride-name" type="text" required placeholder="e.g., Priya"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:ring-2 focus:ring-rose-800 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-stone-600 mb-1">Groom Name *</label>
+              <input id="groom-name" type="text" required placeholder="e.g., Rahul"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:ring-2 focus:ring-rose-800 focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-stone-600 mb-1">Custom Link Name (No spaces) *</label>
+              <input id="slug-input" type="text" required placeholder="e.g., rahul-weds-priya"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm font-mono focus:ring-2 focus:ring-rose-800 focus:outline-none" />
+              <p class="text-[11px] text-stone-400 mt-1">Only lowercase letters, numbers &amp; hyphens (-)</p>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-stone-600 mb-1">Wedding Date(s)</label>
+              <input id="wedding-date" type="text" placeholder="e.g., 24–25 January 2027"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:ring-2 focus:ring-rose-800 focus:outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Website Colour Theme</label>
+            <select id="theme-color" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm bg-white focus:ring-2 focus:ring-rose-800 focus:outline-none">
+              <option value="royal-maroon">Royal Maroon &amp; Gold</option>
+              <option value="emerald-gold">Mehendi Emerald &amp; Gold</option>
+              <option value="blush-rose">Blush Rose &amp; Ivory</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Welcome Note / Couple Story</label>
+            <textarea id="welcome-message" rows="3" placeholder="With the blessings of our families, we joyfully invite you to celebrate our wedding..."
+              class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:ring-2 focus:ring-rose-800 focus:outline-none"></textarea>
+          </div>
+        </section>
+
+        <!-- Venue & Maps -->
+        <section class="bg-white rounded-3xl shadow-sm border border-stone-200 p-5 sm:p-6 space-y-4">
+          <h3 class="font-serif-wedding text-lg font-bold text-stone-800 border-b pb-2">2. Wedding Venue &amp; Location</h3>
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Venue Name &amp; City</label>
+            <input id="venue-name" type="text" placeholder="e.g., Royal Heritage Palace, Ahmedabad"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:ring-2 focus:ring-rose-800 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Google Maps Share Link</label>
+            <input id="venue-map-url" type="url" placeholder="https://maps.app.goo.gl/..."
+              class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:ring-2 focus:ring-rose-800 focus:outline-none" />
+          </div>
+        </section>
+
+        <!-- Ceremony Schedule -->
+        <section class="bg-white rounded-3xl shadow-sm border border-stone-200 p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between border-b pb-2">
+            <h3 class="font-serif-wedding text-lg font-bold text-stone-800">3. Wedding Functions</h3>
+            <button type="button" onclick="addEventRow()" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-rose-50 text-rose-900 hover:bg-rose-100">
+              + Add Function
+            </button>
+          </div>
+          <div id="events-container" class="space-y-3"></div>
+        </section>
+
+        <!-- Media Uploads -->
+        <section class="bg-white rounded-3xl shadow-sm border border-stone-200 p-5 sm:p-6 space-y-5">
+          <h3 class="font-serif-wedding text-lg font-bold text-stone-800 border-b pb-2">4. Invitation Card, Video &amp; Photos</h3>
+
+          <!-- Invitation Card Upload -->
+          <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-2">
+            <label class="block text-xs font-bold uppercase text-stone-700">Invitation Card (Image or PDF)</label>
+            <input id="card-file-input" type="file" accept="image/*,.pdf" onchange="uploadCardFile(this)"
+              class="block w-full text-xs text-stone-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-rose-900 file:text-white" />
+            <div id="card-status" class="text-xs text-stone-500"></div>
+          </div>
+
+          <!-- Video Upload or YouTube Link -->
+          <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-3">
+            <label class="block text-xs font-bold uppercase text-stone-700">Wedding / Save-the-Date Video</label>
+            <div>
+              <label class="block text-xs text-stone-500 mb-1">Option A: Paste YouTube or Video Link (Best for long videos)</label>
+              <input id="video-url-input" type="url" placeholder="https://youtu.be/..."
+                class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-stone-500 mb-1">Option B: Or Upload Short Video Clip (Max 45 MB)</label>
+              <input id="video-file-input" type="file" accept="video/*" onchange="uploadVideoFile(this)"
+                class="block w-full text-xs text-stone-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-stone-800 file:text-white" />
+            </div>
+            <div id="video-status" class="text-xs text-stone-500"></div>
+          </div>
+
+          <!-- Gallery Photos -->
+          <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-3">
+            <label class="block text-xs font-bold uppercase text-stone-700">Couple Photo Gallery (Select multiple photos)</label>
+            <input id="gallery-file-input" type="file" accept="image/*" multiple onchange="uploadGalleryFiles(this)"
+              class="block w-full text-xs text-stone-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-rose-900 file:text-white" />
+            <div id="gallery-preview-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5 pt-2"></div>
+          </div>
+        </section>
+
+        <!-- Save Button -->
+        <button id="save-btn" type="submit"
+          class="w-full py-4 rounded-2xl bg-gradient-to-r from-rose-900 to-amber-700 text-white font-bold text-base shadow-lg hover:opacity-95 active:scale-[0.99] transition">
+          Save &amp; Update Wedding Website
+        </button>
+      </form>
+    </main>
+  </div>
+
+  <!-- 4. PUBLIC GUEST INVITATION VIEW (100% READ-ONLY) -->
+  <div id="guest-view" class="hidden min-h-screen bg-stone-50">
+    <!-- Hero -->
+    <header class="hero-bg text-white text-center px-5 pt-14 pb-16 relative overflow-hidden">
+      <div class="max-w-xl mx-auto relative z-10">
+        <p class="text-xs uppercase tracking-[0.3em] text-amber-200 mb-3">We Are Getting Married</p>
+        <h1 id="g-couple-names" class="font-serif-wedding text-4xl sm:text-5xl font-bold leading-tight"></h1>
+        <div class="w-16 h-0.5 bg-amber-300/70 mx-auto my-5"></div>
+        <p id="g-wedding-date" class="text-base sm:text-lg font-medium text-amber-100"></p>
+        <p id="g-venue-short" class="text-sm text-white/80 mt-1"></p>
+      </div>
+    </header>
+
+    <main class="max-w-xl mx-auto px-4 -mt-8 pb-16 space-y-6 relative z-20">
+      <!-- Welcome Card -->
+      <section id="g-welcome-card" class="hidden bg-white rounded-3xl shadow-md p-6 text-center border border-stone-100">
+        <p class="text-xs uppercase tracking-widest accent-text font-bold mb-2">Invitation</p>
+        <p id="g-welcome-text" class="text-stone-600 text-sm sm:text-base leading-relaxed whitespace-pre-line"></p>
+      </section>
+
+      <!-- Functions / Itinerary -->
+      <section id="g-events-card" class="hidden bg-white rounded-3xl shadow-md p-6 border border-stone-100">
+        <h2 class="font-serif-wedding text-2xl font-bold text-center text-stone-800 mb-5">Wedding Celebrations</h2>
+        <div id="g-events-list" class="space-y-3"></div>
+      </section>
+
+      <!-- Venue & Map -->
+      <section id="g-venue-card" class="hidden bg-white rounded-3xl shadow-md p-6 text-center border border-stone-100">
+        <h2 class="font-serif-wedding text-2xl font-bold text-stone-800 mb-2">Venue</h2>
+        <p id="g-venue-full" class="text-stone-600 text-sm sm:text-base mb-4"></p>
+        <a id="g-map-btn" href="#" target="_blank" rel="noopener noreferrer"
+          class="hidden inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl accent-bg text-white text-sm font-semibold shadow-md">
+          Open in Google Maps ↗
+        </a>
+      </section>
+
+      <!-- Invitation Card File -->
+      <section id="g-card-section" class="hidden bg-white rounded-3xl shadow-md p-6 text-center border border-stone-100">
+        <h2 class="font-serif-wedding text-2xl font-bold text-stone-800 mb-4">Official Wedding Card</h2>
+        <div id="g-card-container"></div>
+      </section>
+
+      <!-- Video Section -->
+      <section id="g-video-section" class="hidden bg-white rounded-3xl shadow-md p-6 text-center border border-stone-100">
+        <h2 class="font-serif-wedding text-2xl font-bold text-stone-800 mb-4">Our Wedding Film</h2>
+        <div id="g-video-container"></div>
+      </section>
+
+      <!-- Photo Gallery -->
+      <section id="g-gallery-section" class="hidden bg-white rounded-3xl shadow-md p-6 border border-stone-100">
+        <h2 class="font-serif-wedding text-2xl font-bold text-center text-stone-800 mb-4">Memories Gallery</h2>
+        <div id="g-gallery-grid" class="grid grid-cols-2 gap-2.5"></div>
+      </section>
+    </main>
+
+    <footer class="text-center pb-8 px-4 text-xs text-stone-400">
+      Digital Invitation crafted with ❤️ by <span class="font-semibold text-stone-500">GreeJa Wedding Studio</span>
+    </footer>
+  </div>
+
+  <!-- Guest Not Found Screen -->
+  <div id="not-found-view" class="hidden min-h-screen flex items-center justify-center p-6 text-center">
+    <div class="max-w-sm bg-white p-8 rounded-3xl shadow-md border border-stone-200">
+      <h2 class="font-serif-wedding text-2xl font-bold text-stone-800 mb-2">Invitation Not Found</h2>
+      <p class="text-sm text-stone-500">This wedding invitation link may have changed or hasn't been published yet.</p>
+    </div>
+  </div>
+
+  <script>
+    let sb = null;
+    let currentUser = null;
+    let currentCardUrl = "";
+    let currentGalleryUrls = [];
+
+    function showToast(msg, isError = false) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.className = `fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full shadow-xl text-white text-sm font-medium ${isError ? "bg-red-600" : "bg-stone-900"}`;
+      t.classList.remove("hidden");
+      setTimeout(() => t.classList.add("hidden"), 3500);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function safeUrl(url) {
+      if (!url) return "";
+      const trimmed = url.trim();
+      if (trimmed.startsWith("https://") || trimmed.startsWith("http://")) return trimmed;
+      return "";
+    }
+
+    function sanitizeSlug(text) {
+      return (text || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    }
+
+    function hideAllViews() {
+      ["loading-view", "config-warning", "auth-view", "dashboard-view", "guest-view", "not-found-view"].forEach(id => {
+        document.getElementById(id).classList.add("hidden");
+      });
+    }
+
+    async function initApp() {
+      if (!SUPABASE_KEY || SUPABASE_KEY === "PASTE_YOUR_PUBLISHABLE_KEY_HERE") {
+        hideAllViews();
+        document.getElementById("config-warning").classList.remove("hidden");
+        return;
+      }
+
+      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      const params = new URLSearchParams(window.location.search);
+      const inviteSlug = params.get("invite");
+
+      if (inviteSlug) {
+        await loadGuestView(inviteSlug);
+        return;
+      }
+
+      const { data: { session } } = await sb.auth.getSession();
+      if (session && session.user) {
+        currentUser = session.user;
+        await loadDashboard();
+      } else {
+        hideAllViews();
+        document.getElementById("auth-view").classList.remove("hidden");
+      }
+    }
+
+    // --- LOGIN & LOGOUT ---
+    document.getElementById("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("login-btn");
+      const errBox = document.getElementById("login-error");
+      errBox.classList.add("hidden");
+      btn.disabled = true;
+      btn.textContent = "Signing in...";
+
+      const email = document.getElementById("login-email").value.trim();
+      const password = document.getElementById("login-password").value;
+
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      btn.disabled = false;
+      btn.textContent = "Sign In to Dashboard";
+
+      if (error) {
+        errBox.textContent = error.message;
+        errBox.classList.remove("hidden");
+        return;
+      }
+      currentUser = data.user;
+      await loadDashboard();
+    });
+
+    async function handleLogout() {
+      await sb.auth.signOut();
+      currentUser = null;
+      hideAllViews();
+      document.getElementById("auth-view").classList.remove("hidden");
+    }
+
+    // --- DASHBOARD ---
+    async function loadDashboard() {
+      hideAllViews();
+      document.getElementById("dashboard-view").classList.remove("hidden");
+      document.getElementById("user-email-label").textContent = currentUser.email;
+
+      const { data, error } = await sb.from("weddings").select("*").eq("user_id", currentUser.id).maybeSingle();
+      if (error) {
+        showToast("Error loading data: " + error.message, true);
+        return;
+      }
+
+      document.getElementById("events-container").innerHTML = "";
+      if (data) {
+        document.getElementById("bride-name").value = data.bride_name || "";
+        document.getElementById("groom-name").value = data.groom_name || "";
+        document.getElementById("slug-input").value = data.slug || "";
+        document.getElementById("wedding-date").value = data.wedding_date || "";
+        document.getElementById("theme-color").value = data.theme_color || "royal-maroon";
+        document.getElementById("welcome-message").value = data.welcome_message || "";
+        document.getElementById("venue-name").value = data.venue_name || "";
+        document.getElementById("venue-map-url").value = data.venue_map_url || "";
+        document.getElementById("video-url-input").value = data.video_url || "";
+
+        currentCardUrl = data.card_url || "";
+        currentGalleryUrls = Array.isArray(data.gallery_urls) ? data.gallery_urls : [];
+
+        const events = Array.isArray(data.events) ? data.events : [];
+        if (events.length > 0) events.forEach(ev => addEventRow(ev.name, ev.time, ev.details));
+        else addEventRow("Haldi Ceremony", "24 Jan, 10:00 AM", "Dress code: Yellow");
+
+        updateQRDisplay(data.slug);
+      } else {
+        addEventRow("Haldi Ceremony", "", "");
+        addEventRow("Wedding Ceremony", "", "");
+        updateQRDisplay("");
+      }
+
+      renderCardStatus();
+      renderVideoStatus();
+      renderGalleryGrid();
+    }
+
+    function getInviteUrl(slug) {
+      return window.location.origin + window.location.pathname + "?invite=" + encodeURIComponent(slug);
+    }
+
+    function updateQRDisplay(slug) {
+      const canvas = document.getElementById("qr-canvas");
+      const urlBox = document.getElementById("live-invite-url");
+      const previewBtn = document.getElementById("preview-link-btn");
+      const placeholder = document.getElementById("qr-placeholder-text");
+
+      if (!slug) {
+        canvas.classList.add("hidden");
+        placeholder.classList.remove("hidden");
+        urlBox.textContent = "Enter your details below and save to generate your link";
+        previewBtn.classList.add("pointer-events-none", "opacity-40");
+        return;
+      }
+
+      const fullUrl = getInviteUrl(slug);
+      canvas.classList.remove("hidden");
+      placeholder.classList.add("hidden");
+      urlBox.textContent = fullUrl;
+      previewBtn.href = fullUrl;
+      previewBtn.classList.remove("pointer-events-none", "opacity-40");
+
+      new QRious({
+        element: canvas,
+        value: fullUrl,
+        size: 600,
+        padding: 32,
+        level: "H",
+        background: "#ffffff",
+        foreground: "#1c1917"
+      });
+    }
+
+    function downloadQR() {
+      const slug = sanitizeSlug(document.getElementById("slug-input").value);
+      if (!slug) return showToast("Please save your details first!", true);
+      const canvas = document.getElementById("qr-canvas");
+      const link = document.createElement("a");
+      link.download = `wedding-qr-${slug}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    function copyInviteLink() {
+      const slug = sanitizeSlug(document.getElementById("slug-input").value);
+      if (!slug) return showToast("Please save your details first!", true);
+      navigator.clipboard.writeText(getInviteUrl(slug));
+      showToast("Invitation link copied!");
+    }
+
+    function addEventRow(name = "", time = "", details = "") {
+      const container = document.getElementById("events-container");
+      const div = document.createElement("div");
+      div.className = "event-row p-3.5 rounded-2xl bg-stone-50 border border-stone-200 space-y-2 relative";
+      div.innerHTML = `
+        <button type="button" onclick="this.parentElement.remove()" class="absolute top-2.5 right-3 text-xs text-red-500 font-semibold">Remove</button>
+        <input type="text" placeholder="Function Name (e.g., Sangeet)" class="ev-name w-full px-3 py-2 rounded-xl border border-stone-200 text-sm bg-white pr-16" value="${escapeHtml(name)}" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input type="text" placeholder="Date & Time (e.g., 24 Jan, 7 PM)" class="ev-time w-full px-3 py-2 rounded-xl border border-stone-200 text-sm bg-white" value="${escapeHtml(time)}" />
+          <input type="text" placeholder="Note / Dress Code" class="ev-details w-full px-3 py-2 rounded-xl border border-stone-200 text-sm bg-white" value="${escapeHtml(details)}" />
+        </div>
+      `;
+      container.appendChild(div);
+    }
+
+    function collectEvents() {
+      const rows = document.querySelectorAll("#events-container .event-row");
+      const list = [];
+      rows.forEach(r => {
+        const name = r.querySelector(".ev-name").value.trim();
+        const time = r.querySelector(".ev-time").value.trim();
+        const details = r.querySelector(".ev-details").value.trim();
+        if (name) list.push({ name, time, details });
+      });
+      return list;
+    }
+
+    // --- MEDIA UPLOADS ---
+    async function uploadToBucket(file, prefix) {
+      if (file.size > 48 * 1024 * 1024) {
+        throw new Error("File is too big (Max 48 MB). Compress it or use a YouTube link.");
+      }
+      const ext = file.name.split(".").pop().toLowerCase() || "bin";
+      const filePath = `${currentUser.id}/${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}.${ext}`;
+      const { error } = await sb.storage.from("wedding-media").upload(filePath, file, { upsert: true });
+      if (error) throw error;
+      const { data } = sb.storage.from("wedding-media").getPublicUrl(filePath);
+      return data.publicUrl;
+    }
+
+    async function uploadCardFile(input) {
+      const file = input.files[0];
+      if (!file) return;
+      document.getElementById("card-status").textContent = "Uploading invitation card...";
+      try {
+        currentCardUrl = await uploadToBucket(file, "card");
+        renderCardStatus();
+        showToast("Invitation card uploaded! Click Save to publish.");
+      } catch (err) {
+        document.getElementById("card-status").textContent = "Upload failed: " + err.message;
+        showToast(err.message, true);
+      }
+    }
+
+    async function uploadVideoFile(input) {
+      const file = input.files[0];
+      if (!file) return;
+      document.getElementById("video-status").textContent = "Uploading video (please wait)...";
+      try {
+        const url = await uploadToBucket(file, "video");
+        document.getElementById("video-url-input").value = url;
+        renderVideoStatus();
+        showToast("Video uploaded! Click Save to publish.");
+      } catch (err) {
+        document.getElementById("video-status").textContent = "Upload failed: " + err.message;
+        showToast(err.message, true);
+      }
+    }
+
+    async function uploadGalleryFiles(input) {
+      const files = Array.from(input.files || []);
+      if (!files.length) return;
+      showToast(`Uploading ${files.length} photo(s)...`);
+      for (const file of files) {
+        try {
+          const url = await uploadToBucket(file, "photo");
+          currentGalleryUrls.push(url);
+        } catch (err) {
+          showToast("Skipped a photo: " + err.message, true);
+        }
+      }
+      input.value = "";
+      renderGalleryGrid();
+      showToast("Photos uploaded! Click Save to publish.");
+    }
+
+    function removeGalleryPhoto(index) {
+      currentGalleryUrls.splice(index, 1);
+      renderGalleryGrid();
+    }
+
+    function renderCardStatus() {
+      const el = document.getElementById("card-status");
+      if (!currentCardUrl) {
+        el.innerHTML = "";
+        return;
+      }
+      el.innerHTML = `Uploaded ✓ <a href="${escapeHtml(currentCardUrl)}" target="_blank" class="text-rose-800 underline ml-2">View</a> <button type="button" onclick="currentCardUrl='';renderCardStatus()" class="text-red-500 ml-3 underline">Remove</button>`;
+    }
+
+    function renderVideoStatus() {
+      const val = document.getElementById("video-url-input").value.trim();
+      const el = document.getElementById("video-status");
+      el.textContent = val ? "Video linked ✓" : "";
+    }
+
+    function renderGalleryGrid() {
+      const grid = document.getElementById("gallery-preview-grid");
+      grid.innerHTML = "";
+      currentGalleryUrls.forEach((url, idx) => {
+        const wrap = document.createElement("div");
+        wrap.className = "relative aspect-square rounded-xl overflow-hidden border border-stone-200 bg-white";
+        wrap.innerHTML = `
+          <img src="${escapeHtml(url)}" class="w-full h-full object-cover" />
+          <button type="button" onclick="removeGalleryPhoto(${idx})"
+            class="absolute top-1 right-1 w-6 h-6 rounded-full bg-black/70 text-white text-xs font-bold flex items-center justify-center">&times;</button>
+        `;
+        grid.appendChild(wrap);
+      });
+    }
+
+    // --- SAVE WEDDING FORM ---
+    document.getElementById("wedding-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("save-btn");
+      const bride = document.getElementById("bride-name").value.trim();
+      const groom = document.getElementById("groom-name").value.trim();
+      let slug = sanitizeSlug(document.getElementById("slug-input").value);
+      if (!slug) slug = sanitizeSlug(`${bride}-weds-${groom}`);
+      document.getElementById("slug-input").value = slug;
+
+      if (!slug) return showToast("Please enter a valid link name!", true);
+
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+
+      const payload = {
+        user_id: currentUser.id,
+        slug,
+        bride_name: bride,
+        groom_name: groom,
+        wedding_date: document.getElementById("wedding-date").value.trim(),
+        theme_color: document.getElementById("theme-color").value,
+        welcome_message: document.getElementById("welcome-message").value.trim(),
+        venue_name: document.getElementById("venue-name").value.trim(),
+        venue_map_url: document.getElementById("venue-map-url").value.trim(),
+        events: collectEvents(),
+        card_url: currentCardUrl,
+        video_url: document.getElementById("video-url-input").value.trim(),
+        gallery_urls: currentGalleryUrls,
+        updated_at: new Date().toISOString()
+      };
+
+      const { error } = await sb.from("weddings").upsert(payload, { onConflict: "user_id" });
+      btn.disabled = false;
+      btn.textContent = "Save & Update Wedding Website";
+
+      if (error) {
+        if (error.code === "23505") {
+          showToast("That link name is already taken! Try adding a year like -2027.", true);
+        } else {
+          showToast("Error saving: " + error.message, true);
+        }
+        return;
+      }
+
+      updateQRDisplay(slug);
+      showToast("Saved! Your wedding website & QR are live!");
+    });
+
+    // --- PUBLIC GUEST VIEW (READ-ONLY) ---
+    function getYoutubeEmbed(url) {
+      const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/);
+      return m ? `https://www.youtube.com/embed/${m[1]}` : null;
+    }
+
+    async function loadGuestView(slug) {
+      const { data, error } = await sb.from("weddings").select("*").eq("slug", slug).maybeSingle();
+      hideAllViews();
+
+      if (error || !data) {
+        document.getElementById("not-found-view").classList.remove("hidden");
+        return;
+      }
+
+      const guestView = document.getElementById("guest-view");
+      guestView.className = `min-h-screen bg-stone-50 theme-${data.theme_color || "royal-maroon"}`;
+      guestView.classList.remove("hidden");
+
+      document.title = `${data.bride_name} & ${data.groom_name} — Wedding Invitation`;
+      document.getElementById("g-couple-names").textContent = `${data.bride_name} & ${data.groom_name}`;
+      document.getElementById("g-wedding-date").textContent = data.wedding_date || "";
+      document.getElementById("g-venue-short").textContent = data.venue_name || "";
+
+      if (data.welcome_message) {
+        document.getElementById("g-welcome-text").textContent = data.welcome_message;
+        document.getElementById("g-welcome-card").classList.remove("hidden");
+      }
+
+      if (Array.isArray(data.events) && data.events.length > 0) {
+        const list = document.getElementById("g-events-list");
+        list.innerHTML = "";
+        data.events.forEach(ev => {
+          const item = document.createElement("div");
+          item.className = "p-4 rounded-2xl accent-soft border border-stone-100";
+          item.innerHTML = `
+            <h3 class="font-serif-wedding text-lg font-bold accent-text">${escapeHtml(ev.name)}</h3>
+            ${ev.time ? `<p class="text-xs font-semibold text-stone-700 mt-0.5">${escapeHtml(ev.time)}</p>` : ""}
+            ${ev.details ? `<p class="text-xs text-stone-500 mt-1">${escapeHtml(ev.details)}</p>` : ""}
+          `;
+          list.appendChild(item);
+        });
+        document.getElementById("g-events-card").classList.remove("hidden");
+      }
+
+      const mapUrl = safeUrl(data.venue_map_url);
+      if (data.venue_name || mapUrl) {
+        document.getElementById("g-venue-full").textContent = data.venue_name || "Tap below for directions";
+        if (mapUrl) {
+          const mapBtn = document.getElementById("g-map-btn");
+          mapBtn.href = mapUrl;
+          mapBtn.classList.remove("hidden");
+        }
+        document.getElementById("g-venue-card").classList.remove("hidden");
+      }
+
+      const cardUrl = safeUrl(data.card_url);
+      if (cardUrl) {
+        const container = document.getElementById("g-card-container");
+        if (cardUrl.toLowerCase().split("?")[0].endsWith(".pdf")) {
+          container.innerHTML = `
+            <a href="${escapeHtml(cardUrl)}" target="_blank" rel="noopener noreferrer"
+              class="inline-block px-6 py-3 rounded-2xl accent-bg text-white text-sm font-semibold shadow-md">
+              View / Download Invitation Card (PDF) ↗
+            </a>
+          `;
+        } else {
+          container.innerHTML = `
+            <img src="${escapeHtml(cardUrl)}" alt="Wedding Card" onclick="openLightbox('${escapeHtml(cardUrl)}')" class="w-full rounded-2xl shadow-sm cursor-pointer mb-3" />
+            <a href="${escapeHtml(cardUrl)}" target="_blank" download class="text-xs font-semibold accent-text underline">Open Full Card ↗</a>
+          `;
+        }
+        document.getElementById("g-card-section").classList.remove("hidden");
+      }
+
+      const videoUrl = safeUrl(data.video_url);
+      if (videoUrl) {
+        const container = document.getElementById("g-video-container");
+        const yt = getYoutubeEmbed(videoUrl);
+        if (yt) {
+          container.innerHTML = `<div class="aspect-video rounded-2xl overflow-hidden shadow-sm"><iframe src="${yt}" class="w-full h-full" allowfullscreen></iframe></div>`;
+        } else if (/\.(mp4|webm|mov)(\?|$)/i.test(videoUrl)) {
+          container.innerHTML = `<video src="${escapeHtml(videoUrl)}" controls playsinline class="w-full rounded-2xl shadow-sm bg-black"></video>`;
+        } else {
+          container.innerHTML = `<a href="${escapeHtml(videoUrl)}" target="_blank" rel="noopener noreferrer" class="inline-block px-6 py-3 rounded-2xl accent-bg text-white text-sm font-semibold shadow-md">Watch Wedding Film ↗</a>`;
+        }
+        document.getElementById("g-video-section").classList.remove("hidden");
+      }
+
+      if (Array.isArray(data.gallery_urls) && data.gallery_urls.length > 0) {
+        const grid = document.getElementById("g-gallery-grid");
+        grid.innerHTML = "";
+        data.gallery_urls.forEach(u => {
+          const safe = safeUrl(u);
+          if (!safe) return;
+          const img = document.createElement("img");
+          img.src = safe;
+          img.alt = "Wedding Photo";
+          img.className = "w-full aspect-square object-cover rounded-2xl cursor-pointer shadow-sm";
+          img.onclick = () => openLightbox(safe);
+          grid.appendChild(img);
+        });
+        document.getElementById("g-gallery-section").classList.remove("hidden");
+      }
+    }
+
+    function openLightbox(url) {
+      document.getElementById("lightbox-img").src = url;
+      const lb = document.getElementById("lightbox");
+      lb.classList.remove("hidden");
+      lb.classList.add("flex");
+    }
+
+    function closeLightbox() {
+      const lb = document.getElementById("lightbox");
+      lb.classList.add("hidden");
+      lb.classList.remove("flex");
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
