@@ -31,11 +31,11 @@
   <style>
     *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,'Noto Sans Gujarati',sans-serif;background:#fafaf9;color:#292524}
     .serif{font-family:Georgia,'Noto Serif Gujarati',serif} .hidden{display:none!important}
-    #loading-view{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:linear-gradient(160deg,#5c0a1e,#881337 55%,#78350f);color:#fff}
+    #loading-view{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center;background:linear-gradient(160deg,#5c0a1e,#881337 55%,#78350f);color:#fff}
     .spinner{width:34px;height:34px;border:3px solid #fde68a;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite;margin:16px auto 10px}
     @keyframes spin{to{transform:rotate(360deg)}}
     .load-audio-btn{margin-top:16px;padding:10px 18px;border-radius:99px;border:1px solid rgba(253,230,138,.55);background:rgba(255,255,255,.14);color:#fde68a;font-size:13px;font-weight:700;cursor:pointer}
-    .shloka{font-size:18px;line-height:1.85;font-weight:700;color:#fde68a;background:linear-gradient(90deg,#fde68a,#fff,#f59e0b,#fde68a);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shine 3s linear infinite}
+    .shloka{font-size:clamp(11px,3.05vw,17px);line-height:1.9;font-weight:700;white-space:nowrap;color:#fde68a;background:linear-gradient(90deg,#fde68a,#fff,#f59e0b,#fde68a);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shine 3s linear infinite}
     .sparkle-name{font-size:33px;line-height:1.3;margin:0;color:#fde68a;background:linear-gradient(90deg,#fff,#fde68a,#fff,#fcd34d);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shine 3s linear infinite;filter:drop-shadow(0 2px 10px rgba(251,191,36,.4))}
     @keyframes shine{to{background-position:200% center}}
     .bell-btn{background:none;border:0;cursor:grab;padding:0 4px 4px;display:inline-flex;flex-direction:column;align-items:center;transform-origin:top center;animation:sway 3s ease-in-out infinite;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -43,8 +43,8 @@
     .ring-now{animation:ring .55s ease-in-out 4!important}
     @keyframes sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
     @keyframes ring{0%,100%{transform:rotate(0)}25%{transform:rotate(-22deg)}75%{transform:rotate(22deg)}}
-    .auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(180deg,#fff1f2,#fffbeb)}
-    .auth-box{width:100%;max-width:400px;background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.1);border:1px solid #ffe4e6}
+    .auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(160deg,#5c0a1e,#881337 55%,#78350f)}
+    .auth-box{width:100%;max-width:400px;background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 14px 36px rgba(0,0,0,.28);border:1px solid #ffe4e6}
     .auth-top{background:linear-gradient(135deg,#881337,#b45309);color:#fff;padding:28px 20px;text-align:center}
     .pad{padding:22px} .wrap{max-width:680px;margin:0 auto;padding:16px 14px 60px;display:flex;flex-direction:column;gap:18px}
     .topbar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid #e7e5e4;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -65,17 +65,22 @@
     .gal-del{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.75);color:#fff;font-weight:700}
     #lightbox{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:999;display:flex;align-items:center;justify-content:center;padding:16px}
     #lightbox img{max-width:100%;max-height:85vh;border-radius:12px;object-fit:contain} #lightbox button{position:absolute;top:14px;right:18px;background:none;border:none;color:#fff;font-size:34px}
+    .pe-wrap{position:fixed;inset:0;z-index:998;background:rgba(0,0,0,.86);display:flex;align-items:center;justify-content:center;padding:12px}
+    .pe-box{width:100%;max-width:360px;background:#fff;border-radius:22px;padding:16px;box-shadow:0 16px 40px rgba(0,0,0,.4)}
+    .pe-ratios{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+    .pe-ratios .btn{padding:7px 4px;font-size:11px;border-radius:9px}
+    .pe-sl{width:100%;accent-color:#881337;margin:4px 0 8px}
     .theme-kankotri{--pbg:#fffaf0;--cbg:#fff;--cbr:#d97706;--hd:#7c2d12;--bd:#451a03;--sbg:#fef3c7;--ac:#b91c1c;--hbg:linear-gradient(160deg,#7f1d1d,#b91c1c 55%,#92400e)}
     .theme-kankotri .gv-card{border:3px double #d97706}
     .theme-royal-maroon{--pbg:#fdf8f8;--cbg:#fff;--cbr:#fecdd3;--hd:#4c0519;--bd:#44403c;--sbg:#fff1f2;--ac:#881337;--hbg:linear-gradient(135deg,#4c0519,#881337 55%,#581c2c)}
     .theme-emerald-gold{--pbg:#f3faf6;--cbg:#fff;--cbr:#a7f3d0;--hd:#064e3b;--bd:#374151;--sbg:#ecfdf5;--ac:#047857;--hbg:linear-gradient(135deg,#022c22,#047857 55%,#065f46)}
     .theme-blush-rose{--pbg:#fff6fa;--cbg:#fff;--cbr:#fbcfe8;--hd:#831843;--bd:#52525b;--sbg:#fdf2f8;--ac:#be185d;--hbg:linear-gradient(135deg,#831843,#db2777 55%,#9d174d)}
     .theme-midnight-gold{--pbg:#090d16;--cbg:#111827;--cbr:#b45309;--hd:#fde68a;--bd:#e2e8f0;--sbg:#1e293b;--ac:#d97706;--hbg:linear-gradient(135deg,#020617,#1e1b4b 55%,#312e81)}
-    .gate-wrap{min-height:100vh;background:var(--hbg);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
-    .gate-card{max-width:420px;width:100%;padding:30px 22px;border-radius:26px;border:2px solid rgba(253,230,138,.45);background:rgba(0,0,0,.22)}
+    .gate-wrap{min-height:100vh;background:var(--hbg);color:#fff;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center}
+    .gate-card{max-width:450px;width:100%;padding:28px 14px;border-radius:26px;border:2px solid rgba(253,230,138,.45);background:rgba(0,0,0,.22)}
     .enter-btn{margin-top:20px;padding:14px 26px;border-radius:99px;border:0;background:linear-gradient(90deg,#f59e0b,#fde68a);color:#451a03;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 6px 20px rgba(245,158,11,.4)}
-    .gv-page{min-height:100vh;background:var(--pbg);color:var(--bd)}
-    .gv-hero{background:var(--hbg);color:#fff;text-align:center;padding:0 20px 58px}
+    .gv-page{min-height:100vh;background:var(--hbg);color:var(--bd)}
+    .gv-hero{background:transparent;color:#fff;text-align:center;padding:0 20px 44px}
     .parivar-big{font-size:clamp(24px,6.5vw,32px);font-weight:800;color:#fff;margin:8px 0 4px;line-height:1.25;text-shadow:0 2px 14px rgba(251,191,36,.5)}
     .wel-def{font-size:15px;font-weight:700;color:#fde68a;margin:0 0 10px;letter-spacing:.5px}
     .gv-sub{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#fef3c7;margin:6px 0 8px}
@@ -85,8 +90,8 @@
     .cd-box{background:rgba(255,255,255,.14);border:1px solid rgba(253,230,138,.35);border-radius:12px;padding:8px 10px;min-width:58px}
     .cd-box b{display:block;font-size:20px;line-height:1.1;color:#fff} .cd-box span{font-size:10px;letter-spacing:1px;color:#fde68a}
     .cd-msg{background:rgba(255,255,255,.16);border:1px solid rgba(253,230,138,.4);border-radius:99px;padding:8px 18px;font-size:13px;font-weight:700;color:#fef3c7}
-    .gv-main{max-width:540px;margin:-28px auto 0;padding:0 16px 40px;display:flex;flex-direction:column;gap:16px}
-    .gv-card{background:var(--cbg);border:1px solid var(--cbr);border-radius:22px;padding:22px;box-shadow:0 6px 22px rgba(0,0,0,.06);text-align:center}
+    .gv-main{max-width:540px;margin:0 auto;padding:0 16px 40px;display:flex;flex-direction:column;gap:16px}
+    .gv-card{background:var(--cbg);border:1px solid var(--cbr);border-radius:22px;padding:22px;box-shadow:0 10px 28px rgba(0,0,0,.22);text-align:center}
     .gv-event{background:var(--sbg);border:1px solid rgba(217,119,6,.25);border-radius:14px;padding:12px 14px;text-align:left;margin-top:8px}
     .gv-btn{display:inline-block;margin-top:14px;padding:12px 22px;border-radius:14px;background:var(--ac);color:#fff;font-size:14px;font-weight:700;text-decoration:none}
     .wa-btn{display:inline-block;margin-top:12px;padding:13px 24px;border-radius:14px;background:#16a34a;color:#fff;font-size:14px;font-weight:700;text-decoration:none}
@@ -105,8 +110,34 @@
   <div id="toast" class="hidden" style="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:999;padding:12px 20px;border-radius:99px;color:#fff;font-size:13px;font-weight:600;max-width:90vw;text-align:center"></div>
   <div id="lightbox" class="hidden" onclick="closeLightbox()"><button>&times;</button><img id="lightbox-img" src="" /></div>
 
+  <div id="photo-editor-modal" class="hidden pe-wrap">
+    <div class="pe-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <b id="pe-title" style="font-size:14px;color:#881337">Adjust &amp; Crop Photo</b>
+        <button type="button" onclick="peRotate()" class="btn btn-soft" style="padding:6px 10px;font-size:11px">↻ Rotate</button>
+      </div>
+      <canvas id="pe-canvas" style="border-radius:12px;touch-action:none;cursor:grab;max-width:100%;display:block;margin:0 auto"></canvas>
+      <p style="font-size:11px;color:#78716c;text-align:center;margin:6px 0 0">Drag photo to move • Pinch/use sliders below</p>
+      <div class="pe-ratios">
+        <button id="pe-r-0" type="button" onclick="peSetRatio(0)" class="btn btn-soft">Original</button>
+        <button id="pe-r-1" type="button" onclick="peSetRatio(1)" class="btn btn-soft">1:1</button>
+        <button id="pe-r-43" type="button" onclick="peSetRatio(4/3)" class="btn btn-soft">4:3</button>
+        <button id="pe-r-34" type="button" onclick="peSetRatio(3/4)" class="btn btn-soft">3:4</button>
+      </div>
+      <label class="lbl" style="margin:4px 0 0">Zoom</label>
+      <input id="pe-zoom" type="range" min="1" max="3" step="0.05" value="1" oninput="peZoom(this.value)" class="pe-sl" />
+      <label class="lbl" style="margin:2px 0 0">Brightness</label>
+      <input id="pe-bright" type="range" min="60" max="150" step="2" value="100" oninput="peBright(this.value)" class="pe-sl" />
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+        <button type="button" onclick="peCancel()" class="btn btn-soft">Cancel</button>
+        <button type="button" onclick="peSkip()" class="btn btn-out">Use Original</button>
+      </div>
+      <button type="button" onclick="peApply()" class="btn btn-primary" style="margin-top:8px;padding:11px">Apply &amp; Upload ✓</button>
+    </div>
+  </div>
+
   <div id="loading-view">
-    <div style="max-width:360px">
+    <div style="max-width:440px;width:100%">
       <div class="shloka">॥ वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ ।<br/>निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा ॥</div>
       <div id="loading-spinner" class="spinner"></div>
       <p id="loading-status" style="font-size:13px;color:#fef3c7;margin:0">Preparing Celebration...</p>
@@ -266,13 +297,13 @@
       <section id="g-gallery-section" class="hidden gv-card"><h2 id="g-gallery-title" class="serif" style="color:var(--hd);margin:0 0 12px;font-size:22px"></h2><div id="g-gallery-grid" class="gv-gallery"></div></section>
       <section id="g-rsvp-card" class="hidden gv-card"><h2 id="g-rsvp-title" class="serif" style="color:var(--hd);margin:0 0 6px;font-size:22px"></h2><p id="g-rsvp-sub" style="font-size:14px;opacity:.85;margin:0"></p><a id="g-rsvp-btn" href="#" target="_blank" rel="noopener noreferrer" class="wa-btn"></a></section>
     </main>
-    <footer id="g-footer" style="text-align:center;padding:0 16px 30px;font-size:12px;opacity:.6"></footer>
+    <footer id="g-footer" style="text-align:center;padding:0 16px 32px;font-size:12px;color:#fef3c7;opacity:.9"></footer>
   </div>
 
   <div id="not-found-view" class="hidden" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center">
     <div class="card" style="max-width:340px"><h2 class="serif" style="margin:0 0 8px">Invitation Not Found</h2><p id="not-found-reason" style="font-size:14px;color:#78716c;margin:0">Link not found.</p></div>
   </div>
   <script src="guest.js?v=6"></script>
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>
