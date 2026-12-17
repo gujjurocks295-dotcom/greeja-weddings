@@ -1,7 +1,7 @@
-var sb=null, currentUser=null, currentCardUrl="", currentGalleryUrls=[], selectedDesign="kankotri", selectedInviteLang="en", dashLang="en";
+var sb=null, currentUser=null, currentCardUrl="", currentSlideUrls=[], currentGalleryUrls=[], selectedDesign="kankotri", selectedInviteLang="en", dashLang="en";
 var DL={
-  en:{qr:"Your Guest Invitation Link",s1:"1. Couple & Design",b:"Bride Name *",g:"Groom Name *",fam:"Family / Parivar Welcome (Editable per customer)",sl:"Link Name (English) *",dt:"Wedding Date Text",cd:"Countdown Timer Date (Optional)",il:"Guest Language (કંકોત્રીની ભાષા)",ds:"Choose Design",wl:"Welcome Note",s2:"2. Venue, Map & WhatsApp RSVP",vn:"Venue Name & City",mp:"Google Maps Link",wa:"WhatsApp Number for RSVP (Optional)",s3:"3. Wedding Functions",s4:"4. Card, Video & Photos",cu:"Invitation Card (Image / PDF)",vu:"YouTube Link or Short Video (Max 45MB)",gu:"Photo Gallery (Auto-compressed)",sv:"Save & Update Wedding Website",lo:"Log Out"},
-  gu:{qr:"તમારી ડિજિટલ કંકોત્રી લિંક",s1:"૧. વર-કન્યા અને ડિઝાઇન",b:"કન્યાનું નામ *",g:"વરરાજાનું નામ *",fam:"પરિવાર સ્વાગત સંદેશ (દા.ત. દેવગણિયા પરિવાર...)",sl:"લિંકનું નામ (અંગ્રેજીમાં) *",dt:"શુભ તારીખ (લખાણ)",cd:"કાઉન્ટડાઉન તારીખ (વૈકલ્પિક)",il:"કંકોત્રીની ભાષા",ds:"ડિઝાઇન પસંદ કરો",wl:"આમંત્રણ સંદેશ",s2:"૨. શુભ સ્થળ અને WhatsApp RSVP",vn:"સ્થળનું નામ અને શહેર",mp:"ગૂગલ મેપ્સ લિંક",wa:"WhatsApp નંબર (RSVP માટે)",s3:"૩. માંગલિક પ્રસંગો",s4:"૪. કંકોત્રી, વિડીયો અને ફોટા",cu:"લગ્ન કંકોત્રી (ફોટો / PDF)",vu:"YouTube લિંક અથવા વિડીયો",gu:"ફોટો ગેલેરી",sv:"સેવ કરો અને અપડેટ કરો",lo:"લૉગ આઉટ"}
+  en:{qr:"Your Guest Invitation Link",s1:"1. Couple & Design",b:"Bride Name *",g:"Groom Name *",fam:"Big Top Welcome Heading (e.g., Welcoming by Devganiya Parivar)",sl:"Link Name (English) *",dt:"Wedding Date Text",cd:"Countdown Timer Date (Optional)",il:"Guest Language (કંકોત્રીની ભાષા)",ds:"Choose Design",wl:"Welcome Note",s2:"2. Venue, Map & WhatsApp RSVP",vn:"Venue Name & City",mp:"Google Maps Link",wa:"WhatsApp Number for RSVP (Optional)",s3:"3. Wedding Functions",s4:"4. Card, Video, Slideshow & Photos",cu:"Invitation Card (Image / PDF)",vu:"YouTube Link or Short Video (Max 45MB)",su:"Blur Slideshow After Video (Upload 7-8 Photos)",gu:"Extra Photo Gallery",sv:"Save & Update Wedding Website",lo:"Log Out"},
+  gu:{qr:"તમારી ડિજિટલ કંકોત્રી લિંક",s1:"૧. વર-કન્યા અને ડિઝાઇન",b:"કન્યાનું નામ *",g:"વરરાજાનું નામ *",fam:"ઘંટડી નીચે મોટું સ્વાગત નામ (દા.ત. દેવગણિયા પરિવાર...)",sl:"લિંકનું નામ (અંગ્રેજીમાં) *",dt:"શુભ તારીખ (લખાણ)",cd:"કાઉન્ટડાઉન તારીખ (વૈકલ્પિક)",il:"કંકોત્રીની ભાષા",ds:"ડિઝાઇન પસંદ કરો",wl:"આમંત્રણ સંદેશ",s2:"૨. શુભ સ્થળ અને WhatsApp RSVP",vn:"સ્થળનું નામ અને શહેર",mp:"ગૂગલ મેપ્સ લિંક",wa:"WhatsApp નંબર (RSVP માટે)",s3:"૩. માંગલિક પ્રસંગો",s4:"૪. કંકોત્રી, વિડીયો, સ્લાઇડશો અને ફોટા",cu:"લગ્ન કંકોત્રી (ફોટો / PDF)",vu:"YouTube લિંક અથવા વિડીયો",su:"વિડીયો પછી બ્લર સ્લાઇડશો (૭-૮ ફોટા)",gu:"ફોટો ગેલેરી",sv:"સેવ કરો અને અપડેટ કરો",lo:"લૉગ આઉટ"}
 };
 
 function setStatus(t){var el=document.getElementById("loading-status");if(el)el.textContent=t}
@@ -48,8 +48,9 @@ function setDashLang(l){
   document.getElementById("lbl-venue").textContent=d.vn;document.getElementById("lbl-map").textContent=d.mp;
   document.getElementById("lbl-wa").textContent=d.wa;document.getElementById("sec-3-title").textContent=d.s3;
   document.getElementById("sec-4-title").textContent=d.s4;document.getElementById("lbl-card-upload").textContent=d.cu;
-  document.getElementById("lbl-video-upload").textContent=d.vu;document.getElementById("lbl-gallery-upload").textContent=d.gu;
-  document.getElementById("save-btn").textContent=d.sv;document.getElementById("btn-logout").textContent=d.lo;
+  document.getElementById("lbl-video-upload").textContent=d.vu;document.getElementById("lbl-slide-upload").textContent=d.su;
+  document.getElementById("lbl-gallery-upload").textContent=d.gu;document.getElementById("save-btn").textContent=d.sv;
+  document.getElementById("btn-logout").textContent=d.lo;
   renderDesigns();
 }
 
@@ -103,12 +104,15 @@ async function loadDashboard(){
     document.getElementById("countdown-date").value=p[2]||"";
     document.getElementById("whatsapp-num").value=p[3]||"";
     document.getElementById("family-host").value=p[4]||"";
-    currentCardUrl=data.card_url||"";currentGalleryUrls=Array.isArray(data.gallery_urls)?data.gallery_urls:[];
+    currentCardUrl=data.card_url||"";
+    var allImgs=Array.isArray(data.gallery_urls)?data.gallery_urls:[];
+    currentSlideUrls=allImgs.filter(function(u){return u.indexOf("slide::")===0}).map(function(u){return u.slice(7)});
+    currentGalleryUrls=allImgs.filter(function(u){return u.indexOf("slide::")!==0});
     var evs=Array.isArray(data.events)?data.events:[];
     if(evs.length)evs.forEach(function(ev){addEventRow(ev.name,ev.time,ev.details)});else addEventRow("Haldi Ceremony","","");
     updateQR(data.slug);
-  }else{selectedDesign="kankotri";selectInviteLang("en");document.getElementById("countdown-date").value="";document.getElementById("whatsapp-num").value="";document.getElementById("family-host").value="";addEventRow("Haldi Ceremony","","");addEventRow("Wedding Ceremony","","");updateQR("")}
-  renderDesigns();renderCardStatus();renderVideoStatus();renderGalleryGrid();
+  }else{selectedDesign="kankotri";selectInviteLang("en");document.getElementById("countdown-date").value="";document.getElementById("whatsapp-num").value="";document.getElementById("family-host").value="";currentSlideUrls=[];currentGalleryUrls=[];addEventRow("Haldi Ceremony","","");addEventRow("Wedding Ceremony","","");updateQR("")}
+  renderDesigns();renderCardStatus();renderVideoStatus();renderSlideGrid();renderGalleryGrid();
 }
 
 function invUrl(slug){return window.location.origin+window.location.pathname+"?invite="+encodeURIComponent(slug)}
@@ -135,10 +139,16 @@ async function uploadBucket(raw,pref,comp){
 }
 async function uploadCardFile(inp){var f=inp.files[0];if(!f)return;document.getElementById("card-status").textContent="Uploading...";try{currentCardUrl=await uploadBucket(f,"card",true);renderCardStatus();showToast("Uploaded! Tap Save.")}catch(e){document.getElementById("card-status").textContent=e.message;showToast(e.message,true)}}
 async function uploadVideoFile(inp){var f=inp.files[0];if(!f)return;document.getElementById("video-status").textContent="Uploading...";try{document.getElementById("video-url-input").value=await uploadBucket(f,"video",false);renderVideoStatus();showToast("Uploaded! Tap Save.")}catch(e){document.getElementById("video-status").textContent=e.message;showToast(e.message,true)}}
+async function uploadSlideFiles(inp){var fs=Array.from(inp.files||[]);if(!fs.length)return;if(currentSlideUrls.length+fs.length>8){showToast("Max 8 slideshow photos!",true);fs=fs.slice(0,Math.max(0,8-currentSlideUrls.length))}if(!fs.length)return;showToast("Uploading "+fs.length+" slide(s)...");for(var i=0;i<fs.length;i++){try{currentSlideUrls.push(await uploadBucket(fs[i],"slide",true))}catch(e){showToast(e.message,true)}}inp.value="";renderSlideGrid();showToast("Slides uploaded! Tap Save.")}
 async function uploadGalleryFiles(inp){var fs=Array.from(inp.files||[]);if(!fs.length)return;showToast("Uploading "+fs.length+" photo(s)...");for(var i=0;i<fs.length;i++){try{currentGalleryUrls.push(await uploadBucket(fs[i],"photo",true))}catch(e){showToast(e.message,true)}}inp.value="";renderGalleryGrid();showToast("Uploaded! Tap Save.")}
+function removeSlide(i){currentSlideUrls.splice(i,1);renderSlideGrid()}
 function removePhoto(i){currentGalleryUrls.splice(i,1);renderGalleryGrid()}
 function renderCardStatus(){document.getElementById("card-status").innerHTML=currentCardUrl?'Uploaded ✓ <a href="'+esc(currentCardUrl)+'" target="_blank" style="color:#881337">View</a> <button type="button" onclick="currentCardUrl=\'\';renderCardStatus()" style="color:#dc2626;border:0;background:none">Remove</button>':""}
 function renderVideoStatus(){document.getElementById("video-status").textContent=document.getElementById("video-url-input").value.trim()?"Video linked ✓":""}
+function renderSlideGrid(){
+  var g=document.getElementById("slide-preview-grid");g.innerHTML="";
+  currentSlideUrls.forEach(function(u,i){var d=document.createElement("div");d.className="gal-thumb";d.innerHTML='<img src="'+esc(u)+'" /><button type="button" class="gal-del" onclick="removeSlide('+i+')">&times;</button>';g.appendChild(d)});
+}
 function renderGalleryGrid(){
   var g=document.getElementById("gallery-preview-grid");g.innerHTML="";
   currentGalleryUrls.forEach(function(u,i){var d=document.createElement("div");d.className="gal-thumb";d.innerHTML='<img src="'+esc(u)+'" /><button type="button" class="gal-del" onclick="removePhoto('+i+')">&times;</button>';g.appendChild(d)});
@@ -149,8 +159,9 @@ document.getElementById("wedding-form").addEventListener("submit",async function
   var slug=slugify(document.getElementById("slug-input").value)||slugify(b+"-weds-"+g);document.getElementById("slug-input").value=slug;
   if(!slug)return showToast("Enter English letters for link!",true);
   var cd=document.getElementById("countdown-date").value||"", wa=document.getElementById("whatsapp-num").value.replace(/\D/g,""), fam=document.getElementById("family-host").value.replace(/\|/g," ").trim();
+  var allPhotos=currentSlideUrls.map(function(u){return"slide::"+u}).concat(currentGalleryUrls);
   btn.disabled=true;btn.textContent="Saving...";
-  var r=await sb.from("weddings").upsert({user_id:currentUser.id,slug:slug,bride_name:b,groom_name:g,wedding_date:document.getElementById("wedding-date").value.trim(),theme_color:selectedDesign+"|"+selectedInviteLang+"|"+cd+"|"+wa+"|"+fam,welcome_message:document.getElementById("welcome-message").value.trim(),venue_name:document.getElementById("venue-name").value.trim(),venue_map_url:document.getElementById("venue-map-url").value.trim(),events:collectEvents(),card_url:currentCardUrl,video_url:document.getElementById("video-url-input").value.trim(),gallery_urls:currentGalleryUrls,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+  var r=await sb.from("weddings").upsert({user_id:currentUser.id,slug:slug,bride_name:b,groom_name:g,wedding_date:document.getElementById("wedding-date").value.trim(),theme_color:selectedDesign+"|"+selectedInviteLang+"|"+cd+"|"+wa+"|"+fam,welcome_message:document.getElementById("welcome-message").value.trim(),venue_name:document.getElementById("venue-name").value.trim(),venue_map_url:document.getElementById("venue-map-url").value.trim(),events:collectEvents(),card_url:currentCardUrl,video_url:document.getElementById("video-url-input").value.trim(),gallery_urls:allPhotos,updated_at:new Date().toISOString()},{onConflict:"user_id"});
   btn.disabled=false;btn.textContent=DL[dashLang].sv;
   if(r.error){showToast(r.error.code==="23505"?"Link taken! Try adding -2027.":r.error.message,true);return}
   updateQR(slug);showToast("Saved! Website & QR updated!");
