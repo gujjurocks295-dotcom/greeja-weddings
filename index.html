@@ -66,10 +66,16 @@
     .theme-midnight-gold{--pbg:#090d16;--cbg:#111827;--cbr:#b45309;--hd:#fde68a;--bd:#e2e8f0;--sbg:#1e293b;--ac:#d97706;--hbg:linear-gradient(135deg,#020617,#1e1b4b 55%,#312e81)}
     .gv-page{min-height:100vh;background:var(--pbg);color:var(--bd)}
     .gv-hero{background:var(--hbg);color:#fff;text-align:center;padding:44px 20px 60px}
+    .cd-row{display:flex;justify-content:center;gap:8px;margin-top:16px;flex-wrap:wrap}
+    .cd-box{background:rgba(255,255,255,.14);border:1px solid rgba(253,230,138,.35);border-radius:12px;padding:8px 10px;min-width:58px}
+    .cd-box b{display:block;font-size:20px;line-height:1.1;color:#fff}
+    .cd-box span{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#fde68a}
+    .cd-msg{background:rgba(255,255,255,.16);border:1px solid rgba(253,230,138,.4);border-radius:99px;padding:8px 18px;font-size:13px;font-weight:700;color:#fef3c7}
     .gv-main{max-width:540px;margin:-28px auto 0;padding:0 16px 40px;display:flex;flex-direction:column;gap:16px}
     .gv-card{background:var(--cbg);border:1px solid var(--cbr);border-radius:22px;padding:22px;box-shadow:0 6px 22px rgba(0,0,0,.06);text-align:center}
     .gv-event{background:var(--sbg);border:1px solid rgba(217,119,6,.25);border-radius:14px;padding:12px 14px;text-align:left;margin-top:8px}
     .gv-btn{display:inline-block;margin-top:14px;padding:12px 22px;border-radius:14px;background:var(--ac);color:#fff;font-size:14px;font-weight:700;text-decoration:none}
+    .wa-btn{display:inline-block;margin-top:12px;padding:13px 24px;border-radius:14px;background:#16a34a;color:#fff;font-size:14px;font-weight:700;text-decoration:none;box-shadow:0 4px 14px rgba(22,163,74,.28)}
     .gv-gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
     .gv-gallery img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:14px;cursor:pointer}
     .gv-vbox{position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:14px}
@@ -130,8 +136,9 @@
           </div>
           <div class="row2">
             <div><label id="lbl-slug" class="lbl">Link Name (English) *</label><input id="slug-input" required class="inp" placeholder="rahul-weds-priya" /></div>
-            <div><label id="lbl-date" class="lbl">Wedding Date(s)</label><input id="wedding-date" class="inp" placeholder="24 Jan 2027" /></div>
+            <div><label id="lbl-date" class="lbl">Wedding Date Text</label><input id="wedding-date" class="inp" placeholder="24 Jan 2027" /></div>
           </div>
+          <label id="lbl-cd" class="lbl">Countdown Timer Date (Optional)</label><input id="countdown-date" type="date" class="inp" />
           <label id="lbl-invite-lang" class="lbl">Guest Language (કંકોત્રીની ભાષા)</label>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
             <button type="button" onclick="selectInviteLang('en')" id="inv-lang-en" class="d-btn active" style="text-align:center;font-weight:700;font-size:13px">English</button>
@@ -141,9 +148,10 @@
           <label id="lbl-welcome" class="lbl">Welcome Note</label><textarea id="welcome-message" rows="3" class="inp" placeholder="English or ગુજરાતી..."></textarea>
         </section>
         <section class="card">
-          <h3 id="sec-2-title" class="serif" style="margin:0 0 8px">2. Venue &amp; Map</h3>
+          <h3 id="sec-2-title" class="serif" style="margin:0 0 8px">2. Venue, Map &amp; WhatsApp RSVP</h3>
           <label id="lbl-venue" class="lbl">Venue Name &amp; City</label><input id="venue-name" class="inp" placeholder="Royal Party Plot, Surat" />
           <label id="lbl-map" class="lbl">Google Maps Link</label><input id="venue-map-url" type="url" class="inp" placeholder="https://maps.app.goo.gl/..." />
+          <label id="lbl-wa" class="lbl">WhatsApp Number for RSVP (Optional)</label><input id="whatsapp-num" type="tel" class="inp" placeholder="10-digit mobile (e.g., 9876543210)" />
         </section>
         <section class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
@@ -179,6 +187,7 @@
         <div style="margin:14px 0;color:#fcd34d">&#10022;</div>
         <p id="g-wedding-date" style="font-size:17px;font-weight:700;color:#fef3c7;margin:0"></p>
         <p id="g-venue-short" style="font-size:14px;opacity:.85;margin:6px 0 0"></p>
+        <div id="g-countdown" class="hidden cd-row"></div>
       </div>
     </header>
     <main class="gv-main">
@@ -188,6 +197,7 @@
       <section id="g-card-section" class="hidden gv-card"><h2 id="g-card-title" class="serif" style="color:var(--hd);margin:0 0 12px;font-size:22px"></h2><div id="g-card-container"></div></section>
       <section id="g-video-section" class="hidden gv-card"><h2 id="g-video-title" class="serif" style="color:var(--hd);margin:0 0 12px;font-size:22px"></h2><div id="g-video-container"></div></section>
       <section id="g-gallery-section" class="hidden gv-card"><h2 id="g-gallery-title" class="serif" style="color:var(--hd);margin:0 0 12px;font-size:22px"></h2><div id="g-gallery-grid" class="gv-gallery"></div></section>
+      <section id="g-rsvp-card" class="hidden gv-card"><h2 id="g-rsvp-title" class="serif" style="color:var(--hd);margin:0 0 6px;font-size:22px"></h2><p id="g-rsvp-sub" style="font-size:14px;opacity:.85;margin:0"></p><a id="g-rsvp-btn" href="#" target="_blank" rel="noopener noreferrer" class="wa-btn"></a></section>
     </main>
     <footer id="g-footer" style="text-align:center;padding:0 16px 30px;font-size:12px;opacity:.6"></footer>
   </div>
@@ -195,6 +205,7 @@
   <div id="not-found-view" class="hidden" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center">
     <div class="card" style="max-width:340px"><h2 class="serif" style="margin:0 0 8px">Invitation Not Found</h2><p id="not-found-reason" style="font-size:14px;color:#78716c;margin:0">Link not found.</p></div>
   </div>
-  <script src="app.js?v=2"></script>
+  <script src="guest.js?v=3"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
